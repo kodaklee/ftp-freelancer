@@ -947,6 +947,7 @@
             <span id="exportSummary" class="hint-small">0 ảnh khớp bộ lọc</span>
             <div class="preset-row">
               <button class="btn btn-primary btn-sm" onclick="copyExportList()">📋 Copy danh sách tên ảnh</button>
+              <button class="btn btn-teal btn-sm" onclick="downloadXmpZip()">🏷 Tải gói .XMP (LR / ACR / C1)</button>
               <button class="btn btn-sm" onclick="downloadExportTxt()">⬇ Tải .txt</button>
             </div>
           </div>
@@ -988,6 +989,7 @@
             <button class="btn btn-sm" onclick="driveToggleSelectAll()" id="btnDriveSelAll">☑ Chọn tất cả</button>
             <button class="btn btn-teal btn-sm" onclick="driveSaveSelectedToDevice()" id="btnDriveSaveNative" disabled>📲 Lưu về Ảnh (0)</button>
             <button class="btn btn-primary btn-sm" onclick="driveDownloadZip()" id="btnDriveZip" disabled>📦 Tải ZIP (0)</button>
+            <button class="btn btn-teal btn-sm" onclick="downloadXmpZip()" id="btnDriveExportXmp">🏷 Xuất .XMP (LR / C1)</button>
             <a id="btnDriveOpenOriginal" class="btn btn-sm" href="#" target="_blank" rel="noopener">↗ Drive gốc</a>
           </div>
         </div>
@@ -1774,6 +1776,73 @@
     a.download = `chon_anh_${state.filter}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  function buildXmpSidecarXml(rating, filename) {
+    const r = Math.max(0, Math.min(5, Number(rating) || 0));
+    const msMap = { 0: 0, 1: 1, 2: 25, 3: 50, 4: 75, 5: 99 };
+    const msPct = msMap[r] ?? 0;
+    const nowIso = new Date().toISOString();
+    const escFn = String(filename || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    const core = `<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000">\n` +
+      ` <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n` +
+      `  <rdf:Description rdf:about=""\n` +
+      `    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n` +
+      `    xmlns:aux="http://ns.adobe.com/exif/1.0/aux/"\n` +
+      `    xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"\n` +
+      `    xmlns:MicrosoftPhoto="http://ns.microsoft.com/photo/1.0/"\n` +
+      `    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"\n` +
+      `    xmp:Rating="${r}"\n` +
+      `    xmp:MetadataDate="${nowIso}"\n` +
+      `    MicrosoftPhoto:Rating="${msPct}"` +
+      (escFn ? `\n    crs:RawFileName="${escFn}"` : "") + `>\n` +
+      `   <xmp:Rating>${r}</xmp:Rating>\n` +
+      `  </rdf:Description>\n` +
+      ` </rdf:RDF>\n` +
+      `</x:xmpmeta>`;
+    return `<?xpacket begin="\uFEFF" id="W5M0MpCcehiHzreSzNTczkc9d"?>\n${core}\n<?xpacket end="w"?>`;
+  }
+
+  window.downloadXmpZip = function () {
+    if (typeof fflate === "undefined") {
+      showToast("⚠ Trình đóng gói ZIP đang tải, thử lại sau 2 giây!");
+      return;
+    }
+    const items = state.mode === "drive" && state.driveFiles.length > 0
+      ? state.driveFiles.filter((f) => matchesFilter(f.name)).map((f) => ({
+          name: f.name,
+          relDir: f.rel_dir || "",
+          rating: state.driveSelected.has(f.id) ? Math.max(1, getHeartRating(f.name)) : getHeartRating(f.name),
+        }))
+      : getAllKnownFilenames().filter(matchesFilter).map((fn) => ({
+          name: fn,
+          relDir: "",
+          rating: getHeartRating(fn),
+        }));
+
+    const targets = items.filter((it) => it.rating > 0);
+    if (targets.length === 0) {
+      showToast("⚠ Hãy thả Tim (1–5 ❤️) hoặc tích chọn ít nhất 1 ảnh để tạo gói .XMP!");
+      return;
+    }
+
+    const enc = new TextEncoder();
+    const zipEntries = {};
+    for (const it of targets) {
+      const stem = String(it.name || "photo").replace(/\.[^.]+$/, "");
+      const relPrefix = it.relDir ? (it.relDir.replace(/\/+$/, "") + "/") : "";
+      const path = `${relPrefix}${stem}.xmp`;
+      zipEntries[path] = [enc.encode(buildXmpSidecarXml(it.rating, it.name)), { level: 0 }];
+    }
+    const zipped = fflate.zipSync(zipEntries);
+    const blob = new Blob([zipped], { type: "application/zip" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const baseName = ((state.session && state.session.title) || "FTP_XMP").replace(/[^A-Za-z0-9_-]/g, "_");
+    a.download = `${baseName}_XMP_${targets.length}files.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast(`🏷 Đã tải gói ${targets.length} file .XMP (Lightroom / Camera Raw / Capture One)!`);
   };
 
   // === 5. CỬ CHỈ BẤM GIỮ & KÉO TRÁI/PHẢI ĐÁNH GIÁ 0 → 5 TIM ===
