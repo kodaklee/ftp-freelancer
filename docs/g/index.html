@@ -1277,16 +1277,29 @@
     return m ? m[1] : "";
   }
 
-  function attachDriveFallback(img, fileId, fallbackEdge, filename, tw) {
+  function attachDriveFallback(img, fileId, fallbackEdge, filename, tw, extraCandidates = []) {
     if (!fileId && !isRawFilename(filename)) return;
-    img.onerror = () => {
-      if (fileId && img.dataset.fbTried !== "1") {
-        img.dataset.fbTried = "1";
-        img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${fallbackEdge}`;
-        return;
+    const steps = [];
+    for (const c of extraCandidates) {
+      if (c && !steps.includes(c)) steps.push(c);
+    }
+    if (fileId) {
+      steps.push(`https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${fallbackEdge}`);
+      if (isRawFilename(filename)) {
+        steps.push(`${DRIVE_FN_URL}?action=rawthumb&file_id=${encodeURIComponent(fileId)}&name=${encodeURIComponent(filename || "photo.arw")}`);
       }
-      if (img.dataset.fbTried === "2") return;
-      img.dataset.fbTried = "2";
+    }
+    let idx = 0;
+    img.onerror = () => {
+      while (idx < steps.length) {
+        const nextUrl = steps[idx++];
+        if (nextUrl && nextUrl !== img.src) {
+          img.src = nextUrl;
+          return;
+        }
+      }
+      if (img.dataset.fbDone === "1") return;
+      img.dataset.fbDone = "1";
       if (isRawFilename(filename) && tw) {
         const extMatch = String(filename || "").match(/\.([A-Za-z0-9]+)$/);
         const ext = extMatch ? extMatch[1].toUpperCase() : "RAW";
@@ -2419,7 +2432,8 @@
                   size_bytes: Number(f.size_bytes) || 0,
                   width: Number(f.width) || 0,
                   height: Number(f.height) || 0,
-                  thumb_url: normalizeDriveImageUrl(f.thumb_url || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s900`, 900),
+                  raw_thumb_url: f.raw_thumb_url || "",
+                  thumb_url: f.raw_thumb_url || normalizeDriveImageUrl(f.thumb_url || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s900`, 900),
                   preview_url: normalizeDriveImageUrl(f.preview_url || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s2048`, 2048),
                   download_url: `${DRIVE_FN_URL}?action=download&file_id=${encodeURIComponent(f.id)}&name=${encodeURIComponent(f.name)}`,
                 });
@@ -2431,6 +2445,21 @@
           stEl.textContent = `⚠ ${data.error}`;
         }
       } catch (_) {}
+    }
+
+    const jpgByStem = new Map();
+    for (const item of byId.values()) {
+      if (!item.is_raw) {
+        const stem = String(item.name || "").replace(/\.[^.]+$/, "").toLowerCase();
+        if (stem && !jpgByStem.has(stem)) jpgByStem.set(stem, item);
+      }
+    }
+    for (const item of byId.values()) {
+      if (item.is_raw) {
+        const stem = String(item.name || "").replace(/\.[^.]+$/, "").toLowerCase();
+        const pj = jpgByStem.get(stem);
+        if (pj) item.paired_jpg_id = pj.id;
+      }
     }
 
     state.driveFiles = Array.from(byId.values()).sort((a, b) =>
@@ -2545,8 +2574,11 @@
         }
       };
       img.addEventListener("load", syncAspect);
-      attachDriveFallback(img, f.id, 900, f.name, tw);
-      img.src = normalizeDriveImageUrl(f.thumb_url, 900);
+      const extraCands = [];
+      if (f.raw_thumb_url) extraCands.push(`https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s900`);
+      if (f.paired_jpg_id) extraCands.push(`https://lh3.googleusercontent.com/d/${encodeURIComponent(f.paired_jpg_id)}=s900`);
+      attachDriveFallback(img, f.id, 900, f.name, tw, extraCands);
+      img.src = f.raw_thumb_url || normalizeDriveImageUrl(f.thumb_url, 900);
       if (img.complete && img.naturalWidth > 0) syncAspect();
       stage.appendChild(img);
       tw.appendChild(stage);
