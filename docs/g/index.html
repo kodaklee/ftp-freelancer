@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>FTP Freelancer — Gallery Chọn Ảnh Trực Tiếp</title>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #eef7ff;
+      --bg-card: #ffffff;
+      --bg-sub: #f0f9ff;
+      --bg-tile: #0b1220;
+      --text: #0c4a6e;
+      --text-body: #1e293b;
+      --muted: #64748b;
+      --border: #bae6fd;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --teal: #0d9488;
+      --teal-hover: #0f766e;
+      --heart: #ef4444;
+      --amber: #d97706;
+      --green: #059669;
+      --shadow: 0 6px 22px rgba(12, 74, 110, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #080d18;
+      --bg-card: #111b2e;
+      --bg-sub: #0d1526;
+      --bg-tile: #050912;
+      --text: #f1f5f9;
+      --text-body: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1e2d45;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --teal: #14b8a6;
+      --teal-hover: #0d9488;
+      --heart: #f43f5e;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text-body);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    img {
+      image-orientation: from-image;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    [data-theme="dark"] .topbar {
+      background: rgba(17, 27, 46, 0.92);
+      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .session-title {
+      font-size: 15px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55vw;
+    }
+    .session-sub {
+      font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .status-pill.online { background: rgba(16, 185, 129, 0.14); color: var(--green); }
+    .status-pill.offline { background: rgba(239, 68, 68, 0.14); color: var(--heart); }
+
+    .actions-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: var(--teal-hover); }
+    .btn-heart { background: var(--heart); color: #fff; border-color: var(--heart); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 14px 12px 72px; }
+
+    /* Mode Switch Tabs (Queue 2M vs Drive Original) */
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .mode-tabs {
+      display: inline-flex; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 4px;
+    }
+    .mode-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mode-tab.active { background: var(--primary); color: #fff; }
+    .mode-tab.drive-active { background: var(--teal); color: #fff; }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    /* Offline Banner */
+    .offline-hero {
+      text-align: center;
+      padding: 34px 20px;
+      background: var(--bg-card);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), var(--bg-card));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--heart) 8%, var(--bg-card)), var(--bg-card));
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+      border: 1.5px solid color-mix(in srgb, var(--heart) 35%, var(--border));
+    }
+    .offline-icon {
+      width: 64px; height: 64px; margin: 0 auto 12px;
+      border-radius: 18px;
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--heart);
+      font-size: 32px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .offline-hero h1 {
+      margin: 0 0 8px; font-size: 22px; font-weight: 900; letter-spacing: 0.4px; color: var(--heart);
+    }
+    .offline-hero p {
+      margin: 0 auto 18px; max-width: 520px; font-size: 14.5px; color: var(--text-body); line-height: 1.5;
+    }
+    .offline-cta-group {
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Filter Pills (0..5 Hearts + Comment) */
+    .filter-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s;
+    }
+    .pill.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .pill.heart-pill.active {
+      background: var(--heart); color: #fff; border-color: var(--heart);
+    }
+
+    /* Export / Copy Filename Panel */
+    .export-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .export-title { font-size: 14px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .preset-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .export-controls {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-sub); border: 1px solid var(--border);
+      margin-bottom: 10px; font-size: 12.5px;
+    }
+    .ctrl-group { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); }
+    .ctrl-select {
+      padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-weight: 700; font-size: 12.5px;
+    }
+    .export-textarea {
+      width: 100%; min-height: 78px; max-height: 180px; resize: vertical;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-sub); color: var(--text-body);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; padding: 10px 12px;
+    }
+    .export-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .hint-small { font-size: 11.5px; color: var(--muted); }
+
+    /* Smart Photo Grid (Chống biến dạng 100% trên mọi đời iPhone / iOS Safari / WKWebView) */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      .photo-grid { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    }
+    .photo-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      align-self: start;
+      min-width: 0;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+      position: relative;
+    }
+    .photo-card.has-heart { border-color: var(--heart); }
+    .photo-card.selected-dl {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.35);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 35%, transparent);
+    }
+    /* Smart Photo Grid (Hiển thị 100% full thumbnail mọi tỷ lệ dọc/ngang/panorama trên mọi đời iPhone) */
+    .thumb-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      background: var(--bg-tile);
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .thumb-wrap.pending-box {
+      aspect-ratio: 3 / 2;
+      min-height: 120px;
+    }
+    .thumb-stage {
+      position: relative;
+      width: 100%;
+      display: block;
+    }
+    .thumb-wrap.pending-box .thumb-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumb-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      object-fit: contain;
+      image-orientation: from-image;
+      -webkit-user-drag: none;
+      transition: opacity 0.2s;
+    }
+    .seq-badge {
+      position: absolute; top: 7px; left: 7px;
+      background: rgba(0, 0, 0, 0.64); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      backdrop-filter: blur(4px); pointer-events: none;
+    }
+    .cmt-badge {
+      position: absolute; top: 7px; right: 7px;
+      background: rgba(245, 158, 11, 0.92); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      pointer-events: none;
+    }
+    .dl-check {
+      position: absolute; top: 7px; right: 7px; z-index: 5;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid #fff; background: rgba(0, 0, 0, 0.52);
+      color: #fff; font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .photo-card.selected-dl .dl-check { background: var(--teal); border-color: #fff; }
+
+    .card-meta {
+      padding: 8px 9px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .fname {
+      font-size: 12px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .comment-snippet {
+      font-size: 11px; color: var(--amber); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Hold & Slide 0..5 Heart Rating Control */
+    .heart-trigger {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--muted);
+      font-size: 12px; font-weight: 800;
+      cursor: pointer; user-select: none; touch-action: none;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .heart-trigger.rated {
+      background: rgba(239, 68, 68, 0.13);
+      border-color: var(--heart);
+      color: var(--heart);
+    }
+    .heart-slide-hud {
+      position: fixed; z-index: 999;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: none; align-items: center; gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate(-50%, -130%);
+      white-space: nowrap;
+    }
+    .heart-slide-hud.show { display: flex; }
+    .hud-hearts { font-size: 18px; letter-spacing: 2px; }
+    .hud-num {
+      font-size: 12.5px; font-weight: 800; color: #fda4af;
+      background: rgba(244, 63, 94, 0.22); padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* Fullscreen Lightbox Viewer (Tối ưu iPhone: 100dvh, min-height:0, khóa chuẩn tỷ lệ JPG gốc) */
+    .lightbox {
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 100;
+      background: #020617;
+      display: none; flex-direction: column;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0));
+      color: #fff; z-index: 5; gap: 10px;
+    }
+    .lb-title {
+      font-size: 14px; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lb-sub { font-size: 11.5px; color: #94a3b8; }
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff; border-radius: 10px; padding: 7px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+    .lb-stage {
+      flex: 1 1 0%;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .lb-stage-inner {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      overflow: hidden;
+    }
+    .lb-stage img {
+      display: block;
+      flex: 0 0 auto;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      image-orientation: from-image;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      transition: opacity 0.14s ease-out;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .lb-stage img.lb-anim {
+      transition: transform 0.16s ease-out, opacity 0.14s ease-out;
+    }
+    .lb-loading {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: #94a3b8;
+      font-size: 12.5px;
+      font-weight: 700;
+      pointer-events: none;
+      display: none;
+    }
+    .lb-loading.show { display: block; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 64px; border-radius: 12px;
+      border: none; background: rgba(15, 23, 42, 0.55); color: #fff;
+      font-size: 24px; cursor: pointer; z-index: 4;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-nav.prev { left: 10px; }
+    .lb-nav.next { right: 10px; }
+    .lb-bottom {
+      flex: 0 0 auto;
+      padding: 10px calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      background: linear-gradient(0deg, rgba(2, 6, 23, 0.95), rgba(2, 6, 23, 0.7));
+      display: flex; flex-direction: column; gap: 8px; z-index: 5;
+    }
+    .lb-rate-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .lb-heart-slider {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff; font-weight: 800; font-size: 14px;
+      touch-action: none; cursor: ew-resize;
+    }
+    .lb-comment-row { display: flex; gap: 8px; }
+    .lb-input {
+      flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09); color: #fff; font-size: 16px;
+    }
+    @media (min-width: 769px) {
+      .lb-input { font-size: 13px; }
+    }
+    .lb-input::placeholder { color: #94a3b8; }
+
+    /* Drive Toolbar */
+    .drive-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(13, 148, 136, 0.09);
+      background: color-mix(in srgb, var(--teal) 10%, var(--bg-card));
+      border: 1px solid rgba(13, 148, 136, 0.35);
+      border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--border));
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 200;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-box {
+      text-align: center; padding: 38px 16px; color: var(--muted); font-size: 14px;
+    }
+    .footer-sign {
+      text-align: center; margin-top: 28px; font-size: 11.5px; color: var(--muted); font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-badge">F</div>
+        <div style="min-width:0">
+          <div id="sessionTitle" class="session-title">Đang tải Gallery...</div>
+          <div class="session-sub">
+            <span id="statusPill" class="status-pill online">● Đang kết nối</span>
+            <span id="sessionDateTxt"></span>
+            <span id="photoCountTxt"></span>
+          </div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button id="btnOpenDriveTop" class="btn btn-teal btn-sm" style="display:none" onclick="switchMode('drive')">☁ Kho Ảnh Gốc Drive</button>
+        <button class="btn btn-sm" onclick="toggleTheme()" id="btnTheme">🌙 Tối</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading / Error -->
+    <div id="stateLoading" class="card empty-box">Đang tải phiên chọn ảnh trực tiếp...</div>
+    <div id="stateError" class="card empty-box" style="display:none"></div>
+
+    <!-- Main App Content -->
+    <div id="appBody" style="display:none">
+
+      <!-- Mode Switcher (hiển thị khi Online và có Drive JPG, hoặc khi đang xem Drive) -->
+      <div id="modeBar" class="mode-bar" style="display:none">
+        <div class="mode-tabs">
+          <button id="tabQueueBtn" class="mode-tab active" onclick="switchMode('queue')">📸 Hàng đợi 2M Trực tiếp</button>
+          <button id="tabDriveBtn" class="mode-tab" onclick="switchMode('drive')">☁ Kho Ảnh Gốc Google Drive</button>
+        </div>
+        <a id="linkRawDriveExt" class="btn btn-sm" href="#" target="_blank" rel="noopener" style="display:none">↗ Mở trên Drive gốc</a>
+      </div>
+
+      <!-- OFFLINE HERO (khi is_online === false và không ở chế độ Drive Viewer) -->
+      <section id="offlineBanner" class="card offline-hero" style="display:none">
+        <div class="offline-icon">📡</div>
+        <h1>GALLERY NÀY ĐÃ OFFLINE</h1>
+        <p>Trạm đồng bộ ảnh trực tiếp của thợ hiện đã tắt.<br/><strong>Vui lòng chọn vào link bên dưới để được xem và tải ảnh thư mục gốc</strong> (tối ưu mượt mà cho iPhone, Android &amp; PC).</p>
+        <div class="offline-cta-group">
+          <button id="btnOfflineSmartDrive" class="btn btn-teal" style="display:none; padding: 11px 18px; font-size: 14px;" onclick="switchMode('drive')">☁ Xem &amp; Tải Ảnh Thư Mục Gốc (Tối ưu iPhone)</button>
+          <a id="btnOfflineRawDrive" class="btn" href="#" target="_blank" rel="noopener" style="display:none; padding: 11px 16px; font-size: 13.5px;">↗ Mở trực tiếp trên Google Drive</a>
+        </div>
+        <p id="offlineNoDriveNote" class="hint-small" style="display:none; margin-top: 12px;">Thợ chưa gắn liên kết thư mục Google Drive JPG cho phiên này. Danh sách ảnh bạn đã chọn vẫn được lưu an toàn bên dưới.</p>
+      </section>
+
+      <!-- KHU VỰC LỌC TIM (0..5 TIM) + XUẤT/COPY TÊN FILE CHO CAPTURE ONE & LIGHTROOM -->
+      <section id="selectionCard" class="card">
+        <div class="export-header">
+          <div class="export-title">❤️ Khu vực Chọn ảnh &amp; Copy tên ảnh (0 → 5 Tim)</div>
+          <div class="preset-row">
+            <button class="btn btn-sm" onclick="applyPreset('c1')">⚡ Capture One</button>
+            <button class="btn btn-sm" onclick="applyPreset('lr_comma')">⚡ Lightroom (,)</button>
+            <button class="btn btn-sm" onclick="applyPreset('lr_semi')">⚡ Lightroom (;)</button>
+            <button class="btn btn-sm" id="btnToggleExport" onclick="toggleExportBox()">📋 Hiện khung Copy tên</button>
+          </div>
+        </div>
+
+        <div id="filterStrip" class="filter-strip"></div>
+
+        <div id="exportBox" style="margin-top: 10px;">
+          <div class="export-controls">
+            <label class="ctrl-group">
+              <input type="checkbox" id="chkStripExt" checked onchange="renderExportText()" />
+              Bỏ đuôi <code>.jpg</code>
+            </label>
+            <label class="ctrl-group">
+              Ngăn cách:
+              <select id="selSeparator" class="ctrl-select" onchange="renderExportText()">
+                <option value="none">Không dấu (Capture One)</option>
+                <option value="comma">Dấu phẩy ( , ) — Lightroom</option>
+                <option value="semi">Dấu chấm phẩy ( ; ) — Lightroom</option>
+                <option value="dot">Dấu chấm ( . )</option>
+                <option value="newline">Xuống dòng</option>
+              </select>
+            </label>
+            <label class="ctrl-group">
+              <input type="checkbox" id="chkAddSpace" checked onchange="renderExportText()" />
+              Thêm khoảng cách
+            </label>
+          </div>
+          <textarea id="exportTextarea" class="export-textarea" readonly placeholder="Chưa có ảnh nào thuộc mức Tim đang lọc..."></textarea>
+          <div class="export-footer">
+            <span id="exportSummary" class="hint-small">0 ảnh khớp bộ lọc</span>
+            <div class="preset-row">
+              <button class="btn btn-primary btn-sm" onclick="copyExportList()">📋 Copy danh sách tên ảnh</button>
+              <button class="btn btn-sm" onclick="downloadExportTxt()">⬇ Tải .txt</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUEUE 2M LIVE GALLERY SECTION (chỉ hiển thị khi is_online === true & mode === 'queue') -->
+      <section id="queueSection">
+        <div class="hint-small" style="margin: 0 2px 10px;">
+          💡 Mẹo: <strong>Chạm nhanh ❤️</strong> để chọn 1 tim — hoặc <strong>Bấm giữ ❤️ kéo sang phải/trái</strong> để đánh giá mượt từ <strong>0 → 5 Tim</strong>.
+        </div>
+        <div id="queueGrid" class="photo-grid"></div>
+        <div id="queueEmpty" class="card empty-box" style="display:none">Chưa có ảnh nào trong mục lọc này. Ảnh mới chụp sẽ tự hiện lên ngay sau 1–2 giây!</div>
+      </section>
+
+      <!-- SMART GOOGLE DRIVE VIEWER SECTION (tối ưu cho iPhone/Mobile/PC) -->
+      <section id="driveSection" style="display:none">
+        <div class="drive-bar">
+          <div>
+            <strong style="color:var(--text); font-size:13.5px;">☁ Kho Ảnh Gốc Google Drive (Tối ưu xem &amp; tải nhanh trên iPhone)</strong>
+            <div id="driveStatusLine" class="hint-small">Đang tải danh sách ảnh JPG gốc từ Google Drive...</div>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-sm" onclick="driveSelectHearted()">❤️ Chọn theo Tim</button>
+            <button class="btn btn-sm" onclick="driveToggleSelectAll()" id="btnDriveSelAll">☑ Chọn tất cả</button>
+            <button class="btn btn-teal btn-sm" onclick="driveSaveSelectedToDevice()" id="btnDriveSaveNative" disabled>📲 Lưu về Ảnh (0)</button>
+            <button class="btn btn-primary btn-sm" onclick="driveDownloadZip()" id="btnDriveZip" disabled>📦 Tải ZIP (0)</button>
+            <a id="btnDriveOpenOriginal" class="btn btn-sm" href="#" target="_blank" rel="noopener">↗ Drive gốc</a>
+          </div>
+        </div>
+        <div id="driveGrid" class="photo-grid"></div>
+        <div id="driveEmpty" class="card empty-box" style="display:none"></div>
+      </section>
+
+      <div class="footer-sign">FTP Freelancer • powered by kodaklee</div>
+    </div>
+  </main>
+
+  <!-- Floating HUD khi bấm giữ kéo 0..5 Tim -->
+  <div id="heartSlideHud" class="heart-slide-hud">
+    <span id="hudHearts" class="hud-hearts">🤍🤍🤍🤍🤍</span>
+    <span id="hudNum" class="hud-num">0 / 5 Tim</span>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <div class="lb-top">
+      <div style="min-width:0">
+        <div id="lbFilename" class="lb-title"></div>
+        <div id="lbMeta" class="lb-sub"></div>
+      </div>
+      <div class="actions-row">
+        <button id="lbBtnDownload" class="lb-btn" onclick="downloadCurrentLightboxPhoto()">⬇ Tải ảnh</button>
+        <button class="lb-btn" onclick="closeLightbox()">✕ Đóng</button>
+      </div>
+    </div>
+    <div id="lbStage" class="lb-stage">
+      <button class="lb-nav prev" onclick="stepLightbox(-1)" aria-label="Ảnh trước">‹</button>
+      <div id="lbStageInner" class="lb-stage-inner">
+        <span id="lbLoading" class="lb-loading">⏳ Đang tải ảnh...</span>
+        <img id="lbImg" src="" alt="" decoding="async" />
+      </div>
+      <button class="lb-nav next" onclick="stepLightbox(1)" aria-label="Ảnh sau">›</button>
+    </div>
+    <div class="lb-bottom">
+      <div class="lb-rate-bar">
+        <div id="lbHeartSlider" class="lb-heart-slider" title="Chạm nhanh hoặc bấm giữ kéo trái/phải 0 đến 5 Tim">
+          <span id="lbHeartIcons">🤍🤍🤍🤍🤍</span>
+          <span id="lbHeartText">0/5 Tim (Giữ &amp; kéo ◀▶)</span>
+        </div>
+        <div class="hint-small" style="color:#94a3b8;">Double-tap để zoom • Vuốt ◀▶ chuyển ảnh • Vuốt ▼ đóng</div>
+      </div>
+      <div class="lb-comment-row">
+        <input id="lbCommentInput" class="lb-input" type="text" placeholder="Ghi chú chỉnh sửa cho thợ (vd: Bóp gọn tay, làm sáng da)..." />
+        <button class="btn btn-primary btn-sm" onclick="saveLightboxComment()">Gửi 💬</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  // === 1. CẤU HÌNH SUPABASE CÔNG KHAI (ANON + RLS X-SESSION-TOKEN) ===
+  const _MASK = [0x5A,0xA3,0x7E,0x19,0xC4,0x8F,0x32,0xD1,0x67,0x9B,0x45,0xE2,0x1D,0xB6,0x28,0xF3];
+  const _EP_A = [15,232,63,135,114,175,45,237,17,239,80,61,248,174,50,223,127,132,72,22,227,92,202,43,154,123,167,213,46,55,149,120,230,30,202,100,132,155,65,141];
+  const _EP_B = [2,229,1,159,99,210,97,171,45,245,114,29,197,174,25,137,89,133,114,20,216,75,224,103,145,79,129,146,73,47,144,80,209,63,225,46,207,208,91,168,50,223,107,121,153,251,25,210,77,168,67,197,25,156,63,52,168,118,187,205,19,109,238,34,203,6,226,126,247,28,172,76,216,61,63,120,191,241,125,178,57,205,60,207,43,134,42,216,7,169,64,8,47,96,146,113,191,117,130,32,200,22,143,27,241,38,203,189,6,61,93,158,2,238,105,243,88,201,81,248,98,181,112,21,201,171,42,237,212,83,159,34,177,91,214,19,152,82,194,149,99,29,189,110,163,15,248,174,39,232,88,151,10,193,28,101,250,137,36,197,52,177,99,167,79,81,213,53,242,17,174,242,0,0,187,79,248,34,212,96,192,63,145,139,57,234,11,85,170,210,112,132,110,241,108,194,14,236,47,235,75,234,185,222,25,44,195,49];
+  function unseal(arr, shift) {
+    return new TextDecoder().decode(new Uint8Array(arr.map((b, i) => b ^ _MASK[(i + shift) % _MASK.length] ^ ((i * 7) & 0xFF))));
+  }
+  const SUPA_URL = unseal(_EP_A, 8).replace(/\/+$/, "");
+  const SUPA_ANON = unseal(_EP_B, 8);
+  const DRIVE_FN_URL = SUPA_URL + "/functions/v1/drive-public-viewer";
+
+  // === 2. TRẠNG THÁI ỨNG DỤNG ===
+  const state = {
+    token: "",
+    session: null,
+    photos: [],
+    feedbackByFile: {}, // filename.toLowerCase() -> { filename, heart_rating, is_hearted, edit_comment, client_name }
+    filter: "all", // all | rated | 0 | 1 | 2 | 3 | 4 | 5 | commented
+    mode: "queue", // queue | drive
+    exportVisible: true,
+    driveLoaded: false,
+    driveFiles: [], // [{ id, name, thumb_url, preview_url, download_url }]
+    driveSelected: new Set(),
+    lbList: [],
+    lbIndex: 0,
+    lbSource: "queue",
+    pollTimer: null,
+    ws: null,
+    lastQueueSig: "",
+    lastDriveSig: "",
+  };
+
+  function getShareTokenFromUrl() {
+    const u = new URL(window.location.href);
+    const q = (u.searchParams.get("t") || u.searchParams.get("token") || "").trim();
+    if (q) return q;
+    const h = (u.hash || "").replace(/^#\/?/, "").trim();
+    if (h && /^[A-Za-z0-9_-]{6,32}$/.test(h)) return h;
+    const parts = u.pathname.split("/").filter(Boolean);
+    const gIdx = parts.indexOf("g");
+    if (gIdx >= 0 && parts[gIdx + 1] && parts[gIdx + 1] !== "index.html") {
+      return decodeURIComponent(parts[gIdx + 1]);
+    }
+    return "";
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function supaHeaders(extra = {}) {
+    return Object.assign({
+      "apikey": SUPA_ANON,
+      "Authorization": "Bearer " + SUPA_ANON,
+      "x-session-token": state.token,
+      "Accept": "application/json",
+    }, extra);
+  }
+
+  async function supaGet(path) {
+    const res = await fetch(SUPA_URL + path, { headers: supaHeaders() });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
+  async function supaUpsertFeedback(filename, heartRating, editComment) {
+    const cleanRating = Math.max(0, Math.min(5, Number(heartRating) || 0));
+    const key = filename.toLowerCase();
+    const prev = state.feedbackByFile[key] || { filename, heart_rating: 0, is_hearted: false, edit_comment: "", client_name: "" };
+    const finalComment = editComment !== undefined ? String(editComment).trim() : (prev.edit_comment || "");
+    const payload = {
+      session_token: state.token,
+      filename: filename,
+      heart_rating: cleanRating,
+      is_hearted: cleanRating > 0,
+      edit_comment: finalComment || null,
+      client_name: prev.client_name || null,
+    };
+
+    // Cập nhật lạc quan ngay trên giao diện
+    state.feedbackByFile[key] = Object.assign({}, prev, {
+      filename,
+      heart_rating: cleanRating,
+      is_hearted: cleanRating > 0,
+      edit_comment: finalComment,
+    });
+    renderAllViews();
+
+    try {
+      const res = await fetch(SUPA_URL + "/rest/v1/photo_feedbacks?on_conflict=session_token,filename", {
+        method: "POST",
+        headers: supaHeaders({
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal",
+        }),
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        // Fallback nếu DB chưa chạy V8 (chưa có cột heart_rating)
+        const fbPayload = {
+          session_token: state.token,
+          filename: filename,
+          is_hearted: cleanRating > 0,
+          edit_comment: finalComment || null,
+        };
+        await fetch(SUPA_URL + "/rest/v1/photo_feedbacks?on_conflict=session_token,filename", {
+          method: "POST",
+          headers: supaHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+          }),
+          body: JSON.stringify(fbPayload),
+        });
+      }
+    } catch (e) {
+      showToast("⚠ Mạng chập chờn — chưa lưu được Tim, thử lại sau!");
+    }
+  }
+
+  function getHeartRating(filename) {
+    const fb = state.feedbackByFile[(filename || "").toLowerCase()];
+    if (!fb) return 0;
+    if (typeof fb.heart_rating === "number") return fb.heart_rating;
+    return fb.is_hearted ? 1 : 0;
+  }
+
+  function getEditComment(filename) {
+    const fb = state.feedbackByFile[(filename || "").toLowerCase()];
+    return fb && fb.edit_comment ? String(fb.edit_comment) : "";
+  }
+
+  function renderHeartsString(n) {
+    const c = Math.max(0, Math.min(5, n || 0));
+    return "❤️".repeat(c) + "🤍".repeat(5 - c);
+  }
+
+  // Chuẩn hóa URL Google Drive lh3 sang tham số =s<maxLongEdge> (co theo cạnh dài nhất, giữ nguyên 100% tỷ lệ gốc
+  // cho cả ảnh dọc & ngang và tránh bung ảnh dọc quá ngưỡng giải mã RAM trên iPhone/WKWebView).
+  function normalizeDriveImageUrl(url, maxLongEdge) {
+    const u = String(url || "").trim();
+    if (!u) return "";
+    const m = u.match(/^https?:\/\/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]{10,})(?:=.*)?$/i);
+    if (m) {
+      return `https://lh3.googleusercontent.com/d/${encodeURIComponent(m[1])}=s${maxLongEdge}`;
+    }
+    return u;
+  }
+
+  function extractDriveFileIdFromUrl(url) {
+    const u = String(url || "").trim();
+    const m = u.match(/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]{10,})/i);
+    return m ? m[1] : "";
+  }
+
+  function attachDriveFallback(img, fileId, fallbackEdge) {
+    if (!fileId) return;
+    img.onerror = () => {
+      if (img.dataset.fbTried === "1") return;
+      img.dataset.fbTried = "1";
+      img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${fallbackEdge}`;
+    };
+  }
+
+  // Đồng bộ khung thumbnail hiển thị 100% toàn khung hình theo đúng tỷ lệ gốc (không cắt, không ép méo).
+  function applyThumbWrapAspect(tw, w, h, loaded = false) {
+    if (!tw) return;
+    if (loaded) {
+      tw.classList.remove("pending-box");
+      tw.style.aspectRatio = "";
+      tw.style.paddingTop = "";
+      tw.style.minHeight = "";
+      return;
+    }
+    if (w > 0 && h > 0) {
+      tw.classList.add("pending-box");
+      tw.style.aspectRatio = `${w} / ${h}`;
+      tw.style.paddingTop = "";
+    }
+  }
+
+  function resolveQueuePhotoUrl(photo) {
+    if (photo.preview_2m_url && /^https?:\/\//i.test(photo.preview_2m_url)) {
+      return normalizeDriveImageUrl(photo.preview_2m_url, 1800);
+    }
+    if (state.session && state.session.live_origin_url) {
+      const base = state.session.live_origin_url.replace(/\/+$/, "");
+      return `${base}/api/queue/${encodeURIComponent(state.token)}/2m/${encodeURIComponent(photo.filename)}`;
+    }
+    if (photo.drive_file_id) {
+      return `https://lh3.googleusercontent.com/d/${encodeURIComponent(photo.drive_file_id)}=s1800`;
+    }
+    return "";
+  }
+
+  function resolveQueueThumbUrl(photo) {
+    if (photo.preview_2m_url && /^https?:\/\//i.test(photo.preview_2m_url)) {
+      return normalizeDriveImageUrl(photo.preview_2m_url, 900);
+    }
+    if (state.session && state.session.live_origin_url) {
+      const base = state.session.live_origin_url.replace(/\/+$/, "");
+      return `${base}/api/queue/${encodeURIComponent(state.token)}/2m/${encodeURIComponent(photo.filename)}`;
+    }
+    if (photo.drive_file_id) {
+      return `https://lh3.googleusercontent.com/d/${encodeURIComponent(photo.drive_file_id)}=s900`;
+    }
+    return "";
+  }
+
+  function resolveOriginalDownloadUrl(photo) {
+    if (photo.drive_file_id) {
+      return `${DRIVE_FN_URL}?action=download&file_id=${encodeURIComponent(photo.drive_file_id)}&name=${encodeURIComponent(photo.filename)}`;
+    }
+    return resolveQueuePhotoUrl(photo);
+  }
+
+  // === 3. TẢI DỮ LIỆU PHIÊN & REALTIME ===
+  async function loadSessionData(silent = false) {
+    try {
+      const sessions = await supaGet(`/rest/v1/queue_sessions?share_token=eq.${encodeURIComponent(state.token)}&limit=1`);
+      if (!Array.isArray(sessions) || sessions.length === 0) {
+        if (!silent) {
+          document.getElementById("stateLoading").style.display = "none";
+          const err = document.getElementById("stateError");
+          err.style.display = "block";
+          err.innerHTML = "<strong>Liên kết Gallery không tồn tại hoặc đã bị xóa.</strong><br/><span class='hint-small'>Vui lòng xin lại link hoặc quét lại mã QR từ nhiếp ảnh gia.</span>";
+        }
+        return;
+      }
+
+      const prevOnline = state.session ? Boolean(state.session.is_online) : null;
+      state.session = sessions[0];
+
+      const [photos, feedbacks] = await Promise.all([
+        supaGet(`/rest/v1/queue_photos?session_id=eq.${encodeURIComponent(state.session.id)}&order=created_at.asc`),
+        supaGet(`/rest/v1/photo_feedbacks?session_token=eq.${encodeURIComponent(state.token)}&order=updated_at.desc`),
+      ]);
+
+      state.photos = Array.isArray(photos) ? photos : [];
+      const fbMap = {};
+      if (Array.isArray(feedbacks)) {
+        for (const r of feedbacks) {
+          const k = (r.filename || "").toLowerCase();
+          if (!k) continue;
+          const hr = typeof r.heart_rating === "number" ? r.heart_rating : (r.is_hearted ? 1 : 0);
+          fbMap[k] = {
+            filename: r.filename,
+            heart_rating: hr,
+            is_hearted: hr > 0,
+            edit_comment: r.edit_comment || "",
+            client_name: r.client_name || "",
+          };
+        }
+      }
+      state.feedbackByFile = fbMap;
+
+      // Nếu mới chuyển từ Online sang Offline
+      if (prevOnline === true && !state.session.is_online && state.mode === "queue") {
+        showToast("📡 Gallery vừa chuyển sang chế độ OFFLINE");
+      }
+
+      document.getElementById("stateLoading").style.display = "none";
+      document.getElementById("stateError").style.display = "none";
+      document.getElementById("appBody").style.display = "block";
+
+      // Nếu URL yêu cầu ?view=drive
+      if (!silent && new URL(window.location.href).searchParams.get("view") === "drive" && state.session.drive_jpg_url) {
+        state.mode = "drive";
+        loadDriveFolder();
+      }
+
+      renderAllViews();
+    } catch (err) {
+      if (!silent) {
+        document.getElementById("stateLoading").style.display = "none";
+        const errBox = document.getElementById("stateError");
+        errBox.style.display = "block";
+        errBox.textContent = "Không thể kết nối máy chủ Gallery. Vui lòng kiểm tra mạng và tải lại trang.";
+      }
+    }
+  }
+
+  function startRealtimeSync() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(() => loadSessionData(true), 4500);
+
+    try {
+      const wsBase = SUPA_URL.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+      const ws = new WebSocket(`${wsBase}/realtime/v1/websocket?apikey=${encodeURIComponent(SUPA_ANON)}&vsn=1.0.0`);
+      state.ws = ws;
+      let ref = 1;
+      ws.onopen = () => {
+        for (const tbl of ["photo_feedbacks", "queue_photos", "queue_sessions"]) {
+          ws.send(JSON.stringify({
+            topic: `realtime:public:${tbl}`,
+            event: "phx_join",
+            payload: { config: { postgres_changes: [{ event: "*", schema: "public", table: tbl }] } },
+            ref: String(ref++),
+          }));
+        }
+        setInterval(() => {
+          if (ws.readyState === 1) {
+            ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(ref++) }));
+          }
+        }, 25000);
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg && msg.event === "postgres_changes") {
+            loadSessionData(true);
+          }
+        } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
+  // === 4. RENDER HEADER, OFFLINE, BỘ LỌC 0..5 TIM & EXPORT TEXT ===
+  function getAllKnownFilenames() {
+    const map = new Map();
+    for (const p of state.photos) {
+      map.set(p.filename.toLowerCase(), p.filename);
+    }
+    for (const [k, fb] of Object.entries(state.feedbackByFile)) {
+      if (!map.has(k)) map.set(k, fb.filename);
+    }
+    return Array.from(map.values());
+  }
+
+  function matchesFilter(filename) {
+    const r = getHeartRating(filename);
+    const c = getEditComment(filename);
+    if (state.filter === "all") return true;
+    if (state.filter === "rated") return r > 0;
+    if (state.filter === "commented") return Boolean(c.trim());
+    const num = Number(state.filter);
+    if (!Number.isNaN(num)) return r === num;
+    return true;
+  }
+
+  function renderAllViews() {
+    if (!state.session) return;
+    const s = state.session;
+    const isOnline = Boolean(s.is_online);
+    const driveUrl = (s.drive_jpg_url || "").trim();
+
+    document.title = `${s.title || "Gallery"} — FTP Freelancer`;
+    document.getElementById("sessionTitle").textContent = s.title || "Gallery Chọn Ảnh";
+    document.getElementById("sessionDateTxt").textContent = s.session_date ? `📅 ${s.session_date}` : "";
+    document.getElementById("photoCountTxt").textContent = `• ${state.photos.length} ảnh JPG`;
+
+    const stPill = document.getElementById("statusPill");
+    if (isOnline) {
+      stPill.className = "status-pill online";
+      stPill.textContent = "● Đang Online";
+    } else {
+      stPill.className = "status-pill offline";
+      stPill.textContent = "● Đã Offline";
+    }
+
+    // Nút Drive trên Header & Mode Bar
+    document.getElementById("btnOpenDriveTop").style.display = driveUrl && state.mode !== "drive" ? "inline-flex" : "none";
+    const modeBar = document.getElementById("modeBar");
+    modeBar.style.display = (driveUrl && (isOnline || state.mode === "drive")) ? "flex" : "none";
+
+    const tabQ = document.getElementById("tabQueueBtn");
+    const tabD = document.getElementById("tabDriveBtn");
+    tabQ.textContent = isOnline ? "📸 Hàng đợi 2M Trực tiếp" : "📡 Trạng thái Offline & Ảnh đã chọn";
+    tabQ.className = "mode-tab" + (state.mode === "queue" ? " active" : "");
+    tabD.className = "mode-tab" + (state.mode === "drive" ? " drive-active" : "");
+
+    const rawLink = document.getElementById("linkRawDriveExt");
+    if (driveUrl) {
+      rawLink.href = driveUrl;
+      rawLink.style.display = "inline-flex";
+      document.getElementById("btnDriveOpenOriginal").href = driveUrl;
+    } else {
+      rawLink.style.display = "none";
+    }
+
+    // Offline Banner
+    const offBanner = document.getElementById("offlineBanner");
+    if (!isOnline && state.mode === "queue") {
+      offBanner.style.display = "block";
+      document.getElementById("btnOfflineSmartDrive").style.display = driveUrl ? "inline-flex" : "none";
+      const rawOff = document.getElementById("btnOfflineRawDrive");
+      rawOff.style.display = driveUrl ? "inline-flex" : "none";
+      if (driveUrl) rawOff.href = driveUrl;
+      document.getElementById("offlineNoDriveNote").style.display = driveUrl ? "none" : "block";
+    } else {
+      offBanner.style.display = "none";
+    }
+
+    // Toggle Sections
+    document.getElementById("queueSection").style.display = (isOnline && state.mode === "queue") ? "block" : "none";
+    document.getElementById("driveSection").style.display = (state.mode === "drive") ? "block" : "none";
+
+    // Bộ lọc Tim 0..5 + Export Text (luôn hiển thị ở cả Online lẫn Offline!)
+    renderFilterPills();
+    renderExportText();
+
+    if (isOnline && state.mode === "queue") {
+      renderQueueGrid();
+    }
+    if (state.mode === "drive") {
+      renderDriveGrid();
+    }
+  }
+
+  function renderFilterPills() {
+    const allNames = getAllKnownFilenames();
+    const counts = { all: allNames.length, rated: 0, 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, commented: 0 };
+    for (const fn of allNames) {
+      const r = getHeartRating(fn);
+      counts[r] = (counts[r] || 0) + 1;
+      if (r > 0) counts.rated++;
+      if (getEditComment(fn).trim()) counts.commented++;
+    }
+
+    const specs = [
+      { id: "all", label: `Tất cả (${counts.all})`, heart: false },
+      { id: "rated", label: `Đã chọn 1–5 ❤️ (${counts.rated})`, heart: true },
+      { id: "5", label: `5 ❤️ (${counts[5]})`, heart: true },
+      { id: "4", label: `4 ❤️ (${counts[4]})`, heart: true },
+      { id: "3", label: `3 ❤️ (${counts[3]})`, heart: true },
+      { id: "2", label: `2 ❤️ (${counts[2]})`, heart: true },
+      { id: "1", label: `1 ❤️ (${counts[1]})`, heart: true },
+      { id: "0", label: `0 Tim (${counts[0]})`, heart: false },
+      { id: "commented", label: `Có ghi chú 💬 (${counts.commented})`, heart: false },
+    ];
+
+    const strip = document.getElementById("filterStrip");
+    strip.innerHTML = "";
+    for (const sp of specs) {
+      const b = document.createElement("button");
+      b.className = `pill ${sp.heart ? "heart-pill" : ""} ${state.filter === sp.id ? "active" : ""}`;
+      b.textContent = sp.label;
+      b.onclick = () => {
+        state.filter = sp.id;
+        renderAllViews();
+      };
+      strip.appendChild(b);
+    }
+  }
+
+  function formatFilenameList(filenames) {
+    const stripExt = document.getElementById("chkStripExt").checked;
+    const sepMode = document.getElementById("selSeparator").value;
+    const addSpace = document.getElementById("chkAddSpace").checked;
+
+    const cleaned = filenames.map((fn) => {
+      if (!stripExt) return fn;
+      return fn.replace(/\.[^.]+$/, "");
+    });
+
+    let sep = " ";
+    if (sepMode === "none") sep = addSpace ? " " : "";
+    else if (sepMode === "comma") sep = addSpace ? ", " : ",";
+    else if (sepMode === "semi") sep = addSpace ? "; " : ";";
+    else if (sepMode === "dot") sep = addSpace ? ". " : ".";
+    else if (sepMode === "newline") sep = "\n";
+
+    return cleaned.join(sep);
+  }
+
+  function renderExportText() {
+    // Nếu đang ở filter 'all' thì ưu tiên xuất các ảnh đã chọn (1-5 Tim) khi Offline, hoặc theo đúng bộ lọc đang chọn
+    const allNames = getAllKnownFilenames();
+    const matched = allNames.filter(matchesFilter);
+    const out = formatFilenameList(matched);
+    document.getElementById("exportTextarea").value = out;
+    const labelMap = {
+      all: "Tất cả", rated: "Đã chọn (1–5 Tim)", commented: "Có ghi chú",
+      0: "0 Tim", 1: "1 Tim", 2: "2 Tim", 3: "3 Tim", 4: "4 Tim", 5: "5 Tim",
+    };
+    document.getElementById("exportSummary").textContent =
+      `Mục "${labelMap[state.filter] || state.filter}": ${matched.length} ảnh`;
+  }
+
+  window.applyPreset = function (type) {
+    document.getElementById("chkStripExt").checked = true;
+    if (type === "c1") {
+      document.getElementById("selSeparator").value = "none";
+      document.getElementById("chkAddSpace").checked = true;
+      showToast("⚡ Đã chọn định dạng Capture One (không dấu phẩy, bỏ .jpg)");
+    } else if (type === "lr_comma") {
+      document.getElementById("selSeparator").value = "comma";
+      document.getElementById("chkAddSpace").checked = true;
+      showToast("⚡ Đã chọn định dạng Lightroom (dấu phẩy, bỏ .jpg)");
+    } else if (type === "lr_semi") {
+      document.getElementById("selSeparator").value = "semi";
+      document.getElementById("chkAddSpace").checked = true;
+      showToast("⚡ Đã chọn định dạng Lightroom (dấu chấm phẩy, bỏ .jpg)");
+    }
+    state.exportVisible = true;
+    document.getElementById("exportBox").style.display = "block";
+    document.getElementById("btnToggleExport").textContent = "▲ Thu gọn khung Copy";
+    renderExportText();
+  };
+
+  window.toggleExportBox = function () {
+    state.exportVisible = !state.exportVisible;
+    document.getElementById("exportBox").style.display = state.exportVisible ? "block" : "none";
+    document.getElementById("btnToggleExport").textContent = state.exportVisible ? "▲ Thu gọn khung Copy" : "📋 Hiện khung Copy tên";
+  };
+
+  window.copyExportList = async function () {
+    const txt = document.getElementById("exportTextarea").value.trim();
+    if (!txt) {
+      showToast("Chưa có tên ảnh nào để copy!");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("📋 Đã copy danh sách tên ảnh!");
+    } catch (_) {
+      const ta = document.getElementById("exportTextarea");
+      ta.select();
+      document.execCommand("copy");
+      showToast("📋 Đã copy danh sách tên ảnh!");
+    }
+  };
+
+  window.downloadExportTxt = function () {
+    const txt = document.getElementById("exportTextarea").value.trim();
+    if (!txt) {
+      showToast("Chưa có tên ảnh nào để tải!");
+      return;
+    }
+    const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `chon_anh_${state.filter}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  // === 5. CỬ CHỈ BẤM GIỮ & KÉO TRÁI/PHẢI ĐÁNH GIÁ 0 → 5 TIM ===
+  function attachHeartSlideGesture(el, getFilenameFn, onPreviewUpdate) {
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startRating = 0;
+    let currentRating = 0;
+    let holdTimer = null;
+    let isSliding = false;
+
+    const hud = document.getElementById("heartSlideHud");
+    const hudHearts = document.getElementById("hudHearts");
+    const hudNum = document.getElementById("hudNum");
+
+    function updateHud(x, y, rating) {
+      hud.style.left = Math.max(95, Math.min(window.innerWidth - 95, x)) + "px";
+      hud.style.top = Math.max(70, y) + "px";
+      hudHearts.textContent = renderHeartsString(rating);
+      hudNum.textContent = `${rating} / 5 Tim`;
+      hud.classList.add("show");
+      if (onPreviewUpdate) onPreviewUpdate(rating);
+    }
+
+    el.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      pointerId = e.pointerId;
+      try { el.setPointerCapture(pointerId); } catch (_) {}
+      startX = e.clientX;
+      startY = e.clientY;
+      startRating = getHeartRating(getFilenameFn());
+      currentRating = startRating;
+      isSliding = false;
+
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        isSliding = true;
+        if (navigator.vibrate) navigator.vibrate(15);
+        updateHud(e.clientX, e.clientY, currentRating);
+      }, 170);
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if (pointerId !== e.pointerId) return;
+      const dx = e.clientX - startX;
+      if (!isSliding && Math.abs(dx) > 10) {
+        clearTimeout(holdTimer);
+        isSliding = true;
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
+      if (isSliding) {
+        e.preventDefault();
+        // Kéo sang phải tăng 0 -> 5, kéo sang trái giảm 5 -> 0 (mỗi 26px = 1 tim)
+        const step = Math.round(dx / 26);
+        const next = Math.max(0, Math.min(5, startRating + step));
+        if (next !== currentRating) {
+          currentRating = next;
+          if (navigator.vibrate) navigator.vibrate(12);
+        }
+        updateHud(e.clientX, e.clientY, currentRating);
+      }
+    });
+
+    function finish(e, cancelled) {
+      if (pointerId !== e.pointerId) return;
+      clearTimeout(holdTimer);
+      try { el.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+      hud.classList.remove("show");
+      if (cancelled) return;
+
+      const fn = getFilenameFn();
+      if (isSliding) {
+        supaUpsertFeedback(fn, currentRating);
+        showToast(currentRating > 0 ? `${renderHeartsString(currentRating)} (${currentRating} Tim) — ${fn}` : `Đã bỏ Tim — ${fn}`);
+      } else {
+        // Chạm nhanh 1 cái: bật 1 Tim hoặc tắt về 0
+        const toggled = startRating > 0 ? 0 : 1;
+        supaUpsertFeedback(fn, toggled);
+        if (navigator.vibrate) navigator.vibrate(10);
+      }
+    }
+
+    el.addEventListener("pointerup", (e) => finish(e, false));
+    el.addEventListener("pointercancel", (e) => finish(e, true));
+  }
+
+  // === 6. RENDER LƯỚI ẢNH 2M TRỰC TIẾP ===
+  function renderQueueGrid(force = false) {
+    const grid = document.getElementById("queueGrid");
+    const empty = document.getElementById("queueEmpty");
+    const visible = state.photos.filter((p) => matchesFilter(p.filename));
+
+    const liveOrigin = (state.session && state.session.live_origin_url) || "";
+    const sig = state.filter + "::" + liveOrigin + "::" + visible.map((p) => {
+      const r = getHeartRating(p.filename);
+      const c = getEditComment(p.filename);
+      return `${p.filename}|${p.preview_2m_url || ""}|${p.drive_file_id || ""}|${p.width || 0}x${p.height || 0}|${r}|${c}`;
+    }).join(";;");
+    if (!force && sig === state.lastQueueSig && (visible.length === 0 || grid.children.length === visible.length)) {
+      return;
+    }
+    state.lastQueueSig = sig;
+
+    grid.innerHTML = "";
+    if (visible.length === 0) {
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+
+    visible.forEach((p, idx) => {
+      const seq = state.photos.indexOf(p) + 1;
+      const rating = getHeartRating(p.filename);
+      const comment = getEditComment(p.filename);
+      const thumbUrl = resolveQueueThumbUrl(p);
+      const driveId = p.drive_file_id || extractDriveFileIdFromUrl(thumbUrl);
+
+      const card = document.createElement("div");
+      card.className = "photo-card" + (rating > 0 ? " has-heart" : "");
+
+      const tw = document.createElement("div");
+      tw.className = "thumb-wrap pending-box";
+      if (p.width > 0 && p.height > 0) {
+        applyThumbWrapAspect(tw, p.width, p.height, false);
+      }
+      tw.onclick = () => openLightbox("queue", visible, idx);
+
+      const stage = document.createElement("div");
+      stage.className = "thumb-stage";
+
+      if (thumbUrl) {
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.alt = p.filename;
+        const syncAspect = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            applyThumbWrapAspect(tw, img.naturalWidth, img.naturalHeight, true);
+          }
+        };
+        img.addEventListener("load", syncAspect);
+        attachDriveFallback(img, driveId, 900);
+        img.src = thumbUrl;
+        if (img.complete && img.naturalWidth > 0) syncAspect();
+        stage.appendChild(img);
+      } else {
+        stage.innerHTML = `<div style="color:#94a3b8;font-size:12px;padding:12px;text-align:center;">⏳ Đang đồng bộ 2M...<br/>${p.filename}</div>`;
+      }
+      tw.appendChild(stage);
+
+      const seqEl = document.createElement("div");
+      seqEl.className = "seq-badge";
+      seqEl.textContent = `#${seq}`;
+      tw.appendChild(seqEl);
+
+      if (comment) {
+        const cEl = document.createElement("div");
+        cEl.className = "cmt-badge";
+        cEl.textContent = "💬";
+        tw.appendChild(cEl);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+
+      const mRow = document.createElement("div");
+      mRow.className = "meta-row";
+
+      const fnEl = document.createElement("div");
+      fnEl.className = "fname";
+      fnEl.textContent = p.filename;
+
+      const hBtn = document.createElement("button");
+      hBtn.type = "button";
+      hBtn.className = "heart-trigger" + (rating > 0 ? " rated" : "");
+      hBtn.textContent = rating > 0 ? `${"❤️".repeat(rating)} ${rating}` : "🤍 0";
+      attachHeartSlideGesture(hBtn, () => p.filename);
+
+      mRow.appendChild(fnEl);
+      mRow.appendChild(hBtn);
+      meta.appendChild(mRow);
+
+      if (comment) {
+        const cTxt = document.createElement("div");
+        cTxt.className = "comment-snippet";
+        cTxt.textContent = `💬 ${comment}`;
+        meta.appendChild(cTxt);
+      }
+
+      card.appendChild(tw);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  // === 7. SMART GOOGLE DRIVE VIEWER (TỐI ƯU IPHONE / MOBILE / PC) ===
+  window.switchMode = function (mode) {
+    state.mode = mode;
+    if (mode === "drive" && !state.driveLoaded) {
+      loadDriveFolder();
+    }
+    renderAllViews();
+  };
+
+  async function loadDriveFolder() {
+    const driveUrl = (state.session && state.session.drive_jpg_url || "").trim();
+    const stEl = document.getElementById("driveStatusLine");
+    stEl.textContent = "Đang quét ảnh JPG gốc từ Google Drive (không cần đăng nhập)...";
+
+    // Hợp nhất các drive_file_id đã có sẵn trong queue_photos trước để hiện tức thì
+    const byId = new Map();
+    for (const p of state.photos) {
+      if (p.drive_file_id) {
+        byId.set(p.drive_file_id, {
+          id: p.drive_file_id,
+          name: p.filename,
+          width: p.width || 0,
+          height: p.height || 0,
+          thumb_url: `https://lh3.googleusercontent.com/d/${encodeURIComponent(p.drive_file_id)}=s900`,
+          preview_url: `https://lh3.googleusercontent.com/d/${encodeURIComponent(p.drive_file_id)}=s2048`,
+          download_url: `${DRIVE_FN_URL}?action=download&file_id=${encodeURIComponent(p.drive_file_id)}&name=${encodeURIComponent(p.filename)}`,
+        });
+      }
+    }
+
+    if (driveUrl) {
+      try {
+        const resp = await fetch(`${DRIVE_FN_URL}?action=list&folder_url=${encodeURIComponent(driveUrl)}`, {
+          headers: { "apikey": SUPA_ANON },
+        });
+        const data = await resp.json();
+        if (data && data.ok) {
+          if (data.resolved_jpg_url && state.session) {
+            state.session.drive_jpg_url = data.resolved_jpg_url;
+            const rl = document.getElementById("linkRawDriveExt");
+            const bo = document.getElementById("btnDriveOpenOriginal");
+            const ro = document.getElementById("btnOfflineRawDrive");
+            if (rl) rl.href = data.resolved_jpg_url;
+            if (bo) bo.href = data.resolved_jpg_url;
+            if (ro) ro.href = data.resolved_jpg_url;
+          }
+          if (Array.isArray(data.files)) {
+            for (const f of data.files) {
+              if (!byId.has(f.id)) {
+                byId.set(f.id, {
+                  id: f.id,
+                  name: f.name,
+                  width: Number(f.width) || 0,
+                  height: Number(f.height) || 0,
+                  thumb_url: normalizeDriveImageUrl(f.thumb_url || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s900`, 900),
+                  preview_url: normalizeDriveImageUrl(f.preview_url || `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.id)}=s2048`, 2048),
+                  download_url: `${DRIVE_FN_URL}?action=download&file_id=${encodeURIComponent(f.id)}&name=${encodeURIComponent(f.name)}`,
+                });
+              }
+            }
+            state.driveLoaded = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    state.driveFiles = Array.from(byId.values()).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
+    );
+    stEl.textContent = state.driveFiles.length > 0
+      ? `Sẵn sàng ${state.driveFiles.length} ảnh JPG gốc chất lượng cao • Chạm để xem to hoặc tích chọn nhiều ảnh để lưu về iPhone.`
+      : "Chưa đọc được danh sách tự động (thư mục có thể đang tải lên). Bạn có thể bấm '↗ Drive gốc' để mở trực tiếp.";
+    renderDriveGrid();
+  }
+
+  function updateDriveSelectionButtons() {
+    const cnt = state.driveSelected.size;
+    const btnNative = document.getElementById("btnDriveSaveNative");
+    const btnZip = document.getElementById("btnDriveZip");
+    btnNative.disabled = cnt === 0;
+    btnZip.disabled = cnt === 0;
+    btnNative.textContent = `📲 Lưu về Ảnh (${cnt})`;
+    btnZip.textContent = `📦 Tải ZIP (${cnt})`;
+    document.getElementById("btnDriveSelAll").textContent =
+      cnt > 0 && cnt === state.driveFiles.length ? "☐ Bỏ chọn tất cả" : "☑ Chọn tất cả";
+  }
+
+  function renderDriveGrid(force = false) {
+    const grid = document.getElementById("driveGrid");
+    const empty = document.getElementById("driveEmpty");
+    const visible = state.driveFiles.filter((f) => matchesFilter(f.name));
+    updateDriveSelectionButtons();
+
+    const sig = state.filter + "::" + visible.map((f) => {
+      const r = getHeartRating(f.name);
+      const sel = state.driveSelected.has(f.id) ? 1 : 0;
+      return `${f.id}|${f.name}|${r}|${sel}`;
+    }).join(";;");
+    if (!force && sig === state.lastDriveSig && (visible.length === 0 || grid.children.length === visible.length)) {
+      return;
+    }
+    state.lastDriveSig = sig;
+
+    grid.innerHTML = "";
+
+    if (visible.length === 0) {
+      const driveUrl = (state.session && state.session.drive_jpg_url || "").trim();
+      empty.style.display = "block";
+      empty.innerHTML = state.driveFiles.length === 0
+        ? `Chưa thấy ảnh JPG nào trong thư mục Google Drive.<br/><br/>` +
+          (driveUrl ? `<a class="btn btn-teal" href="${driveUrl}" target="_blank" rel="noopener">↗ Mở trực tiếp trên Google Drive</a>` : "")
+        : "Không có ảnh Drive nào khớp bộ lọc Tim đang chọn.";
+      return;
+    }
+    empty.style.display = "none";
+
+    visible.forEach((f, idx) => {
+      const rating = getHeartRating(f.name);
+      const isSel = state.driveSelected.has(f.id);
+
+      const card = document.createElement("div");
+      card.className = "photo-card" + (rating > 0 ? " has-heart" : "") + (isSel ? " selected-dl" : "");
+
+      const tw = document.createElement("div");
+      tw.className = "thumb-wrap pending-box";
+      if (f.width > 0 && f.height > 0) {
+        applyThumbWrapAspect(tw, f.width, f.height, false);
+      }
+      tw.onclick = () => openLightbox("drive", visible, idx);
+
+      const stage = document.createElement("div");
+      stage.className = "thumb-stage";
+
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = f.name;
+      const syncAspect = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          f.width = img.naturalWidth;
+          f.height = img.naturalHeight;
+          applyThumbWrapAspect(tw, img.naturalWidth, img.naturalHeight, true);
+        }
+      };
+      img.addEventListener("load", syncAspect);
+      attachDriveFallback(img, f.id, 900);
+      img.src = normalizeDriveImageUrl(f.thumb_url, 900);
+      if (img.complete && img.naturalWidth > 0) syncAspect();
+      stage.appendChild(img);
+      tw.appendChild(stage);
+
+      const chk = document.createElement("button");
+      chk.type = "button";
+      chk.className = "dl-check";
+      chk.textContent = isSel ? "✓" : "";
+      chk.onclick = (e) => {
+        e.stopPropagation();
+        if (state.driveSelected.has(f.id)) state.driveSelected.delete(f.id);
+        else state.driveSelected.add(f.id);
+        renderDriveGrid();
+      };
+      tw.appendChild(chk);
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+
+      const mRow = document.createElement("div");
+      mRow.className = "meta-row";
+      const fnEl = document.createElement("div");
+      fnEl.className = "fname";
+      fnEl.textContent = f.name;
+
+      const dlOne = document.createElement("button");
+      dlOne.type = "button";
+      dlOne.className = "btn btn-teal btn-sm";
+      dlOne.style.padding = "4px 8px";
+      dlOne.textContent = "⬇";
+      dlOne.title = "Tải ảnh gốc về máy / Lưu về Ảnh iPhone";
+      dlOne.onclick = (e) => {
+        e.stopPropagation();
+        saveDriveFilesSmart([f]);
+      };
+
+      const hBtn = document.createElement("button");
+      hBtn.type = "button";
+      hBtn.className = "heart-trigger" + (rating > 0 ? " rated" : "");
+      hBtn.textContent = rating > 0 ? `${"❤️".repeat(rating)} ${rating}` : "🤍 0";
+      attachHeartSlideGesture(hBtn, () => f.name);
+
+      mRow.appendChild(fnEl);
+      meta.appendChild(mRow);
+
+      const actRow = document.createElement("div");
+      actRow.className = "meta-row";
+      actRow.appendChild(hBtn);
+      actRow.appendChild(dlOne);
+      meta.appendChild(actRow);
+
+      card.appendChild(tw);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  window.driveToggleSelectAll = function () {
+    const visible = state.driveFiles.filter((f) => matchesFilter(f.name));
+    if (state.driveSelected.size === visible.length && visible.length > 0) {
+      state.driveSelected.clear();
+    } else {
+      visible.forEach((f) => state.driveSelected.add(f.id));
+    }
+    renderDriveGrid();
+  };
+
+  window.driveSelectHearted = function () {
+    state.driveSelected.clear();
+    for (const f of state.driveFiles) {
+      if (getHeartRating(f.name) > 0) state.driveSelected.add(f.id);
+    }
+    if (state.driveSelected.size === 0) {
+      showToast("Chưa có ảnh nào được thả Tim (1–5 ❤️)!");
+    } else {
+      showToast(`❤️ Đã tích chọn ${state.driveSelected.size} ảnh đã thả Tim!`);
+    }
+    renderDriveGrid();
+  };
+
+  async function fetchDriveOriginalBlob(f) {
+    const res = await fetch(f.download_url, { headers: { "apikey": SUPA_ANON } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.blob();
+  }
+
+  async function saveDriveFilesSmart(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    showToast(`⏳ Đang tải ${fileList.length} ảnh gốc chất lượng cao...`);
+    try {
+      const files = [];
+      for (let i = 0; i < fileList.length; i++) {
+        const f = fileList[i];
+        showToast(`⏳ Đang tải (${i + 1}/${fileList.length}): ${f.name}`);
+        const rawBlob = await fetchDriveOriginalBlob(f);
+        const mime = (rawBlob.type && rawBlob.type.startsWith("image/")) ? rawBlob.type : "image/jpeg";
+        files.push(new File([rawBlob], f.name, { type: mime }));
+      }
+
+      // Trên iPhone / iOS Safari: gọi Web Share API để hiện ngay nút "Lưu X hình ảnh" thẳng vào Apple Photos!
+      if (isIOS && navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({
+          files,
+          title: (state.session && state.session.title) || "FTP Freelancer Photos",
+        });
+        showToast(`✅ Đã mở hộp thoại Lưu ${files.length} ảnh vào Thư viện iPhone!`);
+        return;
+      }
+
+      // Trên Android / PC: tải trực tiếp từng file nếu <= 3 ảnh, nhiều hơn đóng gói ZIP 1 chạm
+      if (files.length <= 3) {
+        for (const file of files) {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+        showToast(`✅ Đã tải ${files.length} ảnh gốc!`);
+      } else {
+        await packAndDownloadZip(files);
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      // Fallback link tải trực tiếp từ Google Drive
+      if (fileList.length === 1) {
+        window.open(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileList[0].id)}&export=download`, "_blank");
+      } else {
+        showToast("⚠ Không thể tải tự động, hãy thử chọn ít ảnh hơn hoặc dùng 'Tải ZIP'.");
+      }
+    }
+  }
+
+  async function packAndDownloadZip(fileObjs) {
+    if (typeof fflate === "undefined") {
+      showToast("⚠ Trình đóng gói ZIP đang tải, thử lại sau 2 giây!");
+      return;
+    }
+    const zipEntries = {};
+    for (const f of fileObjs) {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      zipEntries[f.name] = [buf, { level: 0 }]; // level 0 = ZIP_STORED tức thì (JPG đã nén sẵn)
+    }
+    const zipped = fflate.zipSync(zipEntries);
+    const blob = new Blob([zipped], { type: "application/zip" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(state.session && state.session.title || "Album").replace(/[^A-Za-z0-9_-]/g, "_")}_${fileObjs.length}anh.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast(`📦 Đã tải gói ZIP gồm ${fileObjs.length} ảnh gốc!`);
+  }
+
+  window.driveSaveSelectedToDevice = async function () {
+    const picked = state.driveFiles.filter((f) => state.driveSelected.has(f.id));
+    await saveDriveFilesSmart(picked);
+  };
+
+  window.driveDownloadZip = async function () {
+    const picked = state.driveFiles.filter((f) => state.driveSelected.has(f.id));
+    if (picked.length === 0) return;
+    showToast(`📦 Đang tải ${picked.length} ảnh gốc để đóng gói ZIP...`);
+    try {
+      const files = [];
+      for (let i = 0; i < picked.length; i++) {
+        showToast(`⏳ (${i + 1}/${picked.length}) ${picked[i].name}`);
+        const blob = await fetchDriveOriginalBlob(picked[i]);
+        files.push(new File([blob], picked[i].name, { type: "image/jpeg" }));
+      }
+      await packAndDownloadZip(files);
+    } catch (_) {
+      showToast("⚠ Lỗi mạng khi tải ZIP, vui lòng thử chọn từng nhóm nhỏ hơn!");
+    }
+  };
+
+  // === 8. FULLSCREEN LIGHTBOX (ZOOM MƯỢT + VUỐT TRÁI/PHẢI + VUỐT XUỐNG THOÁT + GIỮ KÉO 0..5 TIM) ===
+  let lbScale = 1, lbTx = 0, lbTy = 0, lbLoadSeq = 0;
+
+  function applyLbTransform(animate = false) {
+    const img = document.getElementById("lbImg");
+    const inner = document.getElementById("lbStageInner");
+    if (inner && lbScale > 1.01) {
+      const maxX = Math.max(0, (img.offsetWidth * lbScale - inner.clientWidth) / 2 + 24);
+      const maxY = Math.max(0, (img.offsetHeight * lbScale - inner.clientHeight) / 2 + 24);
+      lbTx = Math.max(-maxX, Math.min(maxX, lbTx));
+      lbTy = Math.max(-maxY, Math.min(maxY, lbTy));
+    } else if (lbScale <= 1.01) {
+      lbTx = 0;
+      lbTy = 0;
+    }
+    img.classList.toggle("lb-anim", Boolean(animate));
+    img.style.transform = `translate3d(${lbTx}px,${lbTy}px,0) scale(${lbScale})`;
+  }
+
+  function resetLbTransform(animate = false) {
+    lbScale = 1; lbTx = 0; lbTy = 0;
+    applyLbTransform(animate);
+  }
+
+  // Khóa chính xác kích thước hiển thị (px) theo naturalWidth / naturalHeight thực tế bên trong khung #lbStageInner
+  // để triệt tiêu 100% lỗi kéo dãn / lưu nhầm tỷ lệ ảnh cũ của iOS Safari & Zalo/Messenger WKWebView trên mọi đời iPhone.
+  function fitLightboxImage() {
+    const lb = document.getElementById("lightbox");
+    if (!lb || !lb.classList.contains("open")) return;
+    const inner = document.getElementById("lbStageInner");
+    const img = document.getElementById("lbImg");
+    if (!inner || !img) return;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!(nw > 0) || !(nh > 0)) return;
+    const cs = window.getComputedStyle(inner);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const cw = Math.max(1, inner.clientWidth - padX);
+    const ch = Math.max(1, inner.clientHeight - padY);
+    const ratio = Math.min(cw / nw, ch / nh);
+    const fw = Math.max(1, Math.round(nw * ratio));
+    const fh = Math.max(1, Math.round(nh * ratio));
+    img.style.width = fw + "px";
+    img.style.height = fh + "px";
+    applyLbTransform(false);
+  }
+
+  function openLightbox(source, list, index) {
+    state.lbSource = source;
+    state.lbList = list;
+    state.lbIndex = index;
+    const lb = document.getElementById("lightbox");
+    lb.classList.add("open");
+    document.body.style.overflow = "hidden";
+    renderLightboxCurrent();
+    requestAnimationFrame(fitLightboxImage);
+  }
+
+  function currentLightboxItem() {
+    const item = state.lbList[state.lbIndex];
+    if (!item) return null;
+    if (state.lbSource === "drive") {
+      return {
+        filename: item.name,
+        previewUrl: normalizeDriveImageUrl(item.preview_url, 2048),
+        driveId: item.id || extractDriveFileIdFromUrl(item.preview_url),
+        rawObj: item,
+      };
+    }
+    const pUrl = resolveQueuePhotoUrl(item);
+    return {
+      filename: item.filename,
+      previewUrl: pUrl,
+      driveId: item.drive_file_id || extractDriveFileIdFromUrl(pUrl),
+      rawObj: item,
+    };
+  }
+
+  function renderLightboxCurrent() {
+    const cur = currentLightboxItem();
+    if (!cur) return;
+    const seq = ++lbLoadSeq;
+    const img = document.getElementById("lbImg");
+    const loadingEl = document.getElementById("lbLoading");
+
+    resetLbTransform(false);
+    document.getElementById("lbFilename").textContent = cur.filename;
+    document.getElementById("lbMeta").textContent = `${state.lbIndex + 1} / ${state.lbList.length} • ${state.lbSource === "drive" ? "Ảnh gốc Google Drive" : "Bản xem nhanh 2M"}`;
+
+    // Reset kích thước hộp ảnh trước khi nạp ảnh mới để Safari không giữ tỷ lệ ảnh cũ (dọc ↔ ngang)
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute("width");
+    img.removeAttribute("height");
+    img.style.width = "auto";
+    img.style.height = "auto";
+    img.style.opacity = "0";
+    img.dataset.fbTried = "0";
+    img.alt = cur.filename;
+    if (loadingEl) loadingEl.classList.add("show");
+
+    const onReady = async () => {
+      if (seq !== lbLoadSeq) return;
+      if (typeof img.decode === "function") {
+        try { await img.decode(); } catch (_) {}
+      }
+      if (seq !== lbLoadSeq) return;
+      if (loadingEl) loadingEl.classList.remove("show");
+      fitLightboxImage();
+      requestAnimationFrame(() => {
+        if (seq !== lbLoadSeq) return;
+        fitLightboxImage();
+        img.style.opacity = "1";
+      });
+    };
+
+    img.onload = onReady;
+    img.onerror = () => {
+      if (seq !== lbLoadSeq) return;
+      if (cur.driveId && img.dataset.fbTried !== "1") {
+        img.dataset.fbTried = "1";
+        img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(cur.driveId)}&sz=w1800`;
+        return;
+      }
+      if (loadingEl) loadingEl.classList.remove("show");
+      img.style.opacity = "1";
+    };
+    img.src = cur.previewUrl || "";
+    if (img.complete && img.naturalWidth > 0 && cur.previewUrl) {
+      onReady();
+    }
+
+    const r = getHeartRating(cur.filename);
+    document.getElementById("lbHeartIcons").textContent = renderHeartsString(r);
+    document.getElementById("lbHeartText").textContent = `${r}/5 Tim (Giữ & kéo ◀▶)`;
+    document.getElementById("lbCommentInput").value = getEditComment(cur.filename);
+  }
+
+  window.addEventListener("resize", () => requestAnimationFrame(fitLightboxImage));
+  window.addEventListener("orientationchange", () => {
+    setTimeout(fitLightboxImage, 80);
+    setTimeout(fitLightboxImage, 260);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => requestAnimationFrame(fitLightboxImage));
+  }
+
+  window.stepLightbox = function (delta) {
+    if (!state.lbList.length) return;
+    state.lbIndex = (state.lbIndex + delta + state.lbList.length) % state.lbList.length;
+    renderLightboxCurrent();
+  };
+
+  window.closeLightbox = function () {
+    lbLoadSeq++;
+    const img = document.getElementById("lbImg");
+    const loadingEl = document.getElementById("lbLoading");
+    if (loadingEl) loadingEl.classList.remove("show");
+    img.style.opacity = "0";
+    img.style.width = "auto";
+    img.style.height = "auto";
+    document.getElementById("lightbox").classList.remove("open");
+    document.body.style.overflow = "";
+    resetLbTransform(false);
+  };
+
+  window.saveLightboxComment = function () {
+    const cur = currentLightboxItem();
+    if (!cur) return;
+    const txt = document.getElementById("lbCommentInput").value.trim();
+    const r = getHeartRating(cur.filename);
+    supaUpsertFeedback(cur.filename, r, txt);
+    showToast("💬 Đã lưu ghi chú chỉnh sửa cho thợ!");
+  };
+
+  async function downloadSingleBlobSmart(url, filename) {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const safeName = filename && /\.(jpe?g|png|webp)$/i.test(filename) ? filename : ((filename || "photo") + ".jpg");
+    try {
+      showToast(`⏳ Đang tải chuẩn JPG: ${safeName}...`);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rawBlob = await res.blob();
+      const mime = (rawBlob.type && rawBlob.type.startsWith("image/")) ? rawBlob.type : "image/jpeg";
+      const file = new File([rawBlob], safeName, { type: mime });
+      if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: (state.session && state.session.title) || "FTP Freelancer Photo",
+        });
+        showToast(`✅ Đã mở Lưu ảnh chuẩn JPG vào iPhone!`);
+        return;
+      }
+      const objUrl = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = safeName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+      showToast(`✅ Đã tải ảnh: ${safeName}`);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeName;
+      a.target = "_blank";
+      a.click();
+    }
+  }
+
+  window.downloadCurrentLightboxPhoto = function () {
+    const cur = currentLightboxItem();
+    if (!cur) return;
+    if (state.lbSource === "drive") {
+      saveDriveFilesSmart([cur.rawObj]);
+    } else if (cur.rawObj.drive_file_id) {
+      saveDriveFilesSmart([{
+        id: cur.rawObj.drive_file_id,
+        name: cur.filename,
+        download_url: resolveOriginalDownloadUrl(cur.rawObj),
+      }]);
+    } else if (cur.previewUrl) {
+      downloadSingleBlobSmart(cur.previewUrl, cur.filename);
+    }
+  };
+
+  // Gắn cử chỉ giữ & kéo 0..5 Tim cho thanh đánh giá trong Lightbox
+  attachHeartSlideGesture(
+    document.getElementById("lbHeartSlider"),
+    () => (currentLightboxItem() || { filename: "" }).filename,
+    (previewRating) => {
+      document.getElementById("lbHeartIcons").textContent = renderHeartsString(previewRating);
+      document.getElementById("lbHeartText").textContent = `${previewRating}/5 Tim`;
+    }
+  );
+
+  // Vuốt 1 ngón chuyển ảnh / vuốt xuống đóng / double-tap zoom trong Lightbox
+  (function bindLightboxStageGestures() {
+    const lb = document.getElementById("lightbox");
+    const stage = document.getElementById("lbStage");
+    let lastTap = 0;
+    let sx = 0, sy = 0, tracking = false;
+    let pinchDist0 = 0, scale0 = 1;
+
+    // Chặn Safari iOS native pinch-zoom làm biến dạng khung Lightbox
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+      lb.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+
+    stage.addEventListener("touchstart", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".lb-nav")) return;
+      if (e.touches.length === 2) {
+        tracking = false;
+        pinchDist0 = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        scale0 = lbScale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTap < 280) {
+          e.preventDefault();
+          if (lbScale > 1.05) {
+            resetLbTransform(true);
+          } else {
+            const rect = stage.getBoundingClientRect();
+            const cx = e.touches[0].clientX - rect.left - rect.width / 2;
+            const cy = e.touches[0].clientY - rect.top - rect.height / 2;
+            lbScale = 2.4;
+            lbTx = -cx * 0.85;
+            lbTy = -cy * 0.85;
+            applyLbTransform(true);
+          }
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        tracking = true;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchDist0 > 0) {
+        e.preventDefault();
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        lbScale = Math.max(1, Math.min(4.5, scale0 * (d / pinchDist0)));
+        if (lbScale <= 1.02) { lbTx = 0; lbTy = 0; }
+        applyLbTransform(false);
+      } else if (tracking && e.touches.length === 1 && lbScale > 1.05) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        lbTx += dx;
+        lbTy += dy;
+        applyLbTransform(false);
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", (e) => {
+      if (e.touches.length === 0 && tracking && lbScale <= 1.05 && e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          stepLightbox(dx < 0 ? 1 : -1);
+        } else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          closeLightbox();
+        }
+      }
+      if (e.touches.length < 2) pinchDist0 = 0;
+      if (e.touches.length === 0) tracking = false;
+    });
+
+    stage.addEventListener("dblclick", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".lb-nav")) return;
+      if (lbScale > 1.05) {
+        resetLbTransform(true);
+      } else {
+        const rect = stage.getBoundingClientRect();
+        const cx = e.clientX - rect.left - rect.width / 2;
+        const cy = e.clientY - rect.top - rect.height / 2;
+        lbScale = 2.4;
+        lbTx = -cx * 0.85;
+        lbTy = -cy * 0.85;
+        applyLbTransform(true);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("lightbox").classList.contains("open")) return;
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+    });
+  })();
+
+  // === 9. THEME & KHỞI CHẠY ===
+  window.toggleTheme = function () {
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    localStorage.setItem("ftp_gallery_theme", next);
+    document.getElementById("btnTheme").textContent = next === "dark" ? "☀ Sáng" : "🌙 Tối";
+  };
+
+  (function init() {
+    const savedTheme = localStorage.getItem("ftp_gallery_theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀ Sáng" : "🌙 Tối";
+
+    state.token = getShareTokenFromUrl();
+    if (!state.token) {
+      document.getElementById("stateLoading").style.display = "none";
+      const err = document.getElementById("stateError");
+      err.style.display = "block";
+      err.innerHTML = "<strong>Thiếu mã phiên Gallery.</strong><br/><span class='hint-small'>Vui lòng mở đường link chia sẻ đầy đủ hoặc quét mã QR từ phần mềm FTP Freelancer.</span>";
+      return;
+    }
+    loadSessionData(false).then(startRealtimeSync);
+  })();
+})();
+</script>
+</body>
+</html>
