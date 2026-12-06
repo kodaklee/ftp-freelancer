@@ -290,15 +290,15 @@
     }
     .hint-small { font-size: 11.5px; color: var(--muted); }
 
-    /* Smart Photo Grid & Instagram Feed Mode (Chống biến dạng 100% trên mọi đời iPhone) */
+    /* Smart Photo Grid (Hiển thị 100% full thumbnail không viền mọi tỷ lệ dọc/ngang chuẩn Miro) */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
       align-items: start;
     }
     @media (min-width: 768px) {
-      .photo-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+      .photo-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; }
     }
     .photo-grid.ig-feed-mode {
       display: flex;
@@ -308,22 +308,73 @@
       gap: 20px;
     }
     .photo-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      background: #050505;
+      border: none;
+      border-radius: 2px;
       overflow: hidden;
       display: flex; flex-direction: column;
       align-self: start;
       width: 100%;
       min-width: 0;
-      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+      transition: transform 0.14s, box-shadow 0.14s;
       position: relative;
     }
     .photo-grid.ig-feed-mode .photo-card {
+      background: var(--bg-card);
       border-radius: 12px;
-      border-color: #262626;
+      border: 1px solid #262626;
     }
-    .photo-card.has-heart { border-color: rgba(255, 48, 64, 0.72); }
+    .photo-card.has-heart {
+      box-shadow: inset 0 0 0 1.5px rgba(255, 48, 64, 0.85);
+    }
+    .ig-badge-corner {
+      position: absolute; top: 6px; left: 6px; z-index: 3;
+      display: flex; align-items: center; gap: 4px; pointer-events: none;
+    }
+    .ig-pill-mini {
+      background: rgba(0, 0, 0, 0.72); color: #fff;
+      font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      backdrop-filter: blur(4px);
+    }
+    .ig-pill-mini.raw { background: rgba(24, 24, 27, 0.88); border: 1px solid rgba(255,255,255,0.22); }
+    .ig-pill-mini.heart { background: rgba(255, 48, 64, 0.88); }
+
+    /* Long-Press Quick Preview & 4-Item Context Menu (Miro Screen 2) */
+    .ig-quick-modal {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .ig-quick-modal.open { display: flex; }
+    .ig-quick-wrap {
+      width: min(360px, 100%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .ig-quick-card {
+      width: 100%; background: #161618; border: 1px solid #2c2c2e;
+      border-radius: 14px; overflow: hidden; box-shadow: 0 22px 50px rgba(0,0,0,0.65);
+    }
+    .ig-quick-head {
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; font-weight: 800; color: #f5f5f5; border-bottom: 1px solid #262626;
+    }
+    .ig-quick-img {
+      display: block; width: 100%; max-height: 52vh; object-fit: contain; background: #000;
+    }
+    .ig-quick-menu {
+      width: 240px; background: #26282b; border: 1px solid #3a3a3c;
+      border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    }
+    .ig-quick-item {
+      width: 100%; border: none; border-bottom: 1px solid #35373a;
+      background: transparent; color: #f5f5f5; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; text-align: left;
+    }
+    .ig-quick-item:last-child { border-bottom: none; }
+    .ig-quick-item:hover { background: rgba(255,255,255,0.08); }
 
     /* Hover Overlay Desktop (Số Tim, Bình luận & Nút tải nhanh kiểu Instagram) */
     .ig-hover-overlay {
@@ -886,6 +937,25 @@
     <span id="hudNum" class="hud-num">0 / 5 Tim</span>
   </div>
 
+  <!-- Long-Press Quick Preview Modal (Miro Screen 2) -->
+  <div id="igQuickModal" class="ig-quick-modal" onclick="closeQuickPreview(event)">
+    <div class="ig-quick-wrap" onclick="event.stopPropagation()">
+      <div class="ig-quick-card">
+        <div class="ig-quick-head">
+          <span id="igQuickTitle"></span>
+          <button type="button" class="btn btn-sm" onclick="closeQuickPreview()">✕</button>
+        </div>
+        <img id="igQuickImg" class="ig-quick-img" src="" alt="" />
+      </div>
+      <div class="ig-quick-menu">
+        <button type="button" id="igQmLike" class="ig-quick-item">❤️ Thích</button>
+        <button type="button" id="igQmComment" class="ig-quick-item">💬 Bình luận</button>
+        <button type="button" id="igQmShare" class="ig-quick-item">↗ Chia sẻ</button>
+        <button type="button" id="igQmDownload" class="ig-quick-item">⬇ Tải về</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen Lightbox (2 cột kiểu Instagram trên Desktop) -->
   <div id="lightbox" class="lightbox">
     <button class="lb-desk-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
@@ -957,18 +1027,23 @@
   const DRIVE_FN_URL = SUPA_URL + "/functions/v1/drive-public-viewer";
 
   // === 2. TRẠNG THÁI ỨNG DỤNG ===
+  const RAW_EXT_RE = /\.(arw|cr2|cr3|nef|nrw|raf|orf|rw2|dng|pef|srw)$/i;
+  function isRawFilename(fn) { return RAW_EXT_RE.test(String(fn || "").trim()); }
+
   const state = {
     token: "",
     session: null,
     photos: [],
     feedbackByFile: {}, // filename.toLowerCase() -> { filename, heart_rating, is_hearted, edit_comment, client_name }
     filter: "all", // all | rated | 0 | 1 | 2 | 3 | 4 | 5 | commented
+    scope: "all", // all | jpg | raw
+    photographer: "all", // all | <photographer_user>
     mode: "queue", // queue | drive
     viewMode: "grid", // grid | feed (kiểu Instagram)
     selectionCardOpen: false,
     exportVisible: true,
     driveLoaded: false,
-    driveFiles: [], // [{ id, name, thumb_url, preview_url, download_url }]
+    driveFiles: [], // [{ id, name, is_raw, thumb_url, preview_url, download_url }]
     driveSelected: new Set(),
     lbList: [],
     lbIndex: 0,
@@ -1279,7 +1354,12 @@
     return Array.from(map.values());
   }
 
-  function matchesFilter(filename) {
+  function matchesFilter(filename, photographerUser) {
+    if (state.scope === "jpg" && isRawFilename(filename)) return false;
+    if (state.scope === "raw" && !isRawFilename(filename)) return false;
+    if (state.photographer !== "all" && photographerUser && photographerUser !== state.photographer) {
+      return false;
+    }
     const r = getHeartRating(filename);
     const c = getEditComment(filename);
     if (state.filter === "all") return true;
@@ -1303,8 +1383,12 @@
       const cleanT = (s.title || "F").trim();
       avEl.textContent = cleanT ? cleanT.charAt(0).toUpperCase() : "F";
     }
+    const rawCnt = state.photos.filter((p) => isRawFilename(p.filename)).length;
+    const jpgCnt = state.photos.length - rawCnt;
     document.getElementById("sessionDateTxt").textContent = s.session_date ? `📅 ${s.session_date}` : "";
-    document.getElementById("photoCountTxt").textContent = `• ${state.photos.length} ảnh JPG`;
+    document.getElementById("photoCountTxt").textContent = rawCnt > 0
+      ? `• ${jpgCnt} JPG • ${rawCnt} RAW`
+      : `• ${state.photos.length} ảnh`;
 
     const allKnown = getAllKnownFilenames();
     let totalRated = 0;
@@ -1426,22 +1510,51 @@
 
     const hlStrip = document.getElementById("igHighlightsStrip");
     if (hlStrip) {
+      const listNow = state.mode === "drive"
+        ? state.driveFiles.map((f) => ({ filename: f.name, photographer_user: "" }))
+        : state.photos;
+      const rawTotal = listNow.filter((x) => isRawFilename(x.filename)).length;
+      const jpgTotal = listNow.length - rawTotal;
+      const photographers = Array.from(new Set(listNow.map((x) => (x.photographer_user || "").trim()).filter(Boolean)));
+
       const hlSpecs = [
-        { id: "all", icon: "📷", count: counts.all, label: "Tất cả" },
-        { id: "rated", icon: "❤️", count: counts.rated, label: "Đã Tim" },
-        { id: "5", icon: "5★", count: counts[5], label: "5 Tim" },
-        { id: "4", icon: "4★", count: counts[4], label: "4 Tim" },
-        { id: "3", icon: "3★", count: counts[3], label: "3 Tim" },
-        { id: "commented", icon: "💬", count: counts.commented, label: "Ghi chú" },
+        { kind: "all", id: "all", icon: "📷", count: counts.all, label: "Tất cả", active: state.filter === "all" && state.scope === "all" && state.photographer === "all" },
+        { kind: "scope", id: "jpg", icon: "JPG", count: jpgTotal, label: "Ảnh JPG", active: state.scope === "jpg" },
+        { kind: "scope", id: "raw", icon: "RAW", count: rawTotal, label: "Ảnh RAW", active: state.scope === "raw" },
+        { kind: "filter", id: "rated", icon: "❤️", count: counts.rated, label: "Đã Tim", active: state.filter === "rated" },
+        { kind: "filter", id: "5", icon: "5★", count: counts[5], label: "5 Tim", active: state.filter === "5" },
+        { kind: "filter", id: "4", icon: "4★", count: counts[4], label: "4 Tim", active: state.filter === "4" },
+        { kind: "filter", id: "commented", icon: "💬", count: counts.commented, label: "Ghi chú", active: state.filter === "commented" },
       ];
+      for (const ph of photographers) {
+        hlSpecs.push({
+          kind: "user",
+          id: ph,
+          icon: ph.charAt(0).toUpperCase(),
+          count: listNow.filter((x) => x.photographer_user === ph).length,
+          label: ph,
+          active: state.photographer === ph,
+        });
+      }
+
       hlStrip.innerHTML = "";
       for (const h of hlSpecs) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "ig-hl-item" + (state.filter === h.id ? " active" : "");
+        btn.className = "ig-hl-item" + (h.active ? " active" : "");
         btn.innerHTML = `<div class="ig-hl-ring"><div class="ig-hl-circle"><span>${h.icon}</span><span class="ig-hl-count">${h.count}</span></div></div><span class="ig-hl-label">${h.label}</span>`;
         btn.onclick = () => {
-          state.filter = h.id;
+          if (h.kind === "all") {
+            state.filter = "all";
+            state.scope = "all";
+            state.photographer = "all";
+          } else if (h.kind === "scope") {
+            state.scope = state.scope === h.id ? "all" : h.id;
+          } else if (h.kind === "user") {
+            state.photographer = state.photographer === h.id ? "all" : h.id;
+          } else {
+            state.filter = state.filter === h.id ? "all" : h.id;
+          }
           renderAllViews();
         };
         hlStrip.appendChild(btn);
@@ -1664,7 +1777,44 @@
     setTimeout(() => burst.classList.remove("pop"), 520);
   }
 
-  function attachThumbInteractive(tw, filename, rating, comment, onSingleTap, onQuickDownload) {
+  window.closeQuickPreview = function () {
+    const m = document.getElementById("igQuickModal");
+    if (m) m.classList.remove("open");
+  };
+
+  function openQuickPreview(filename, previewSrc, onDownload) {
+    const m = document.getElementById("igQuickModal");
+    if (!m) return;
+    document.getElementById("igQuickTitle").textContent = filename;
+    document.getElementById("igQuickImg").src = previewSrc || "";
+    const curR = getHeartRating(filename);
+    const btnLike = document.getElementById("igQmLike");
+    btnLike.textContent = curR > 0 ? "💔 Bỏ thích" : "❤️ Thích";
+    btnLike.onclick = () => {
+      supaUpsertFeedback(filename, curR > 0 ? 0 : 1);
+      window.closeQuickPreview();
+    };
+    document.getElementById("igQmComment").onclick = () => {
+      window.closeQuickPreview();
+      const prev = getEditComment(filename);
+      const txt = window.prompt(`Ghi chú chỉnh sửa cho ${filename}:`, prev);
+      if (txt !== null) {
+        supaUpsertFeedback(filename, getHeartRating(filename), txt.trim());
+        showToast(`💬 Đã lưu ghi chú — ${filename}`);
+      }
+    };
+    document.getElementById("igQmShare").onclick = () => {
+      window.closeQuickPreview();
+      window.copyShareLinkQuick();
+    };
+    document.getElementById("igQmDownload").onclick = () => {
+      window.closeQuickPreview();
+      if (onDownload) onDownload();
+    };
+    m.classList.add("open");
+  }
+
+  function attachThumbInteractive(tw, filename, previewSrc, rating, comment, onSingleTap, onQuickDownload) {
     const ov = document.createElement("div");
     ov.className = "ig-hover-overlay";
     const sHeart = document.createElement("span");
@@ -1688,9 +1838,29 @@
     }
     tw.appendChild(ov);
 
+    let holdTimer = null;
+    let didLongPress = false;
+    tw.addEventListener("pointerdown", () => {
+      didLongPress = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        didLongPress = true;
+        if (navigator.vibrate) navigator.vibrate(15);
+        openQuickPreview(filename, previewSrc, onQuickDownload);
+      }, 420);
+    });
+    tw.addEventListener("pointermove", () => clearTimeout(holdTimer));
+    tw.addEventListener("pointerup", () => clearTimeout(holdTimer));
+    tw.addEventListener("pointercancel", () => clearTimeout(holdTimer));
+    tw.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openQuickPreview(filename, previewSrc, onQuickDownload);
+    });
+
     let lastTapMs = 0;
     let tapTimer = null;
     tw.onclick = (e) => {
+      if (didLongPress) { didLongPress = false; return; }
       if (e.target && e.target.closest && e.target.closest(".ig-ov-dl, .dl-check")) return;
       const now = Date.now();
       if (now - lastTapMs < 260) {
@@ -1728,12 +1898,12 @@
   function renderQueueGrid(force = false) {
     const grid = document.getElementById("queueGrid");
     const empty = document.getElementById("queueEmpty");
-    const visible = state.photos.filter((p) => matchesFilter(p.filename));
+    const visible = state.photos.filter((p) => matchesFilter(p.filename, p.photographer_user));
     const isFeed = state.viewMode === "feed";
     grid.className = isFeed ? "photo-grid ig-feed-mode" : "photo-grid";
 
     const liveOrigin = (state.session && state.session.live_origin_url) || "";
-    const sig = state.viewMode + "::" + state.filter + "::" + liveOrigin + "::" + visible.map((p) => {
+    const sig = state.viewMode + "::" + state.filter + "::" + state.scope + "::" + state.photographer + "::" + liveOrigin + "::" + visible.map((p) => {
       const r = getHeartRating(p.filename);
       const c = getEditComment(p.filename);
       return `${p.filename}|${p.preview_2m_url || ""}|${p.drive_file_id || ""}|${p.width || 0}x${p.height || 0}|${r}|${c}`;
@@ -1813,22 +1983,33 @@
       tw.appendChild(stage);
 
       if (!isFeed) {
-        const seqEl = document.createElement("div");
-        seqEl.className = "seq-badge";
-        seqEl.textContent = `#${seq}`;
-        tw.appendChild(seqEl);
-
-        if (comment) {
-          const cEl = document.createElement("div");
-          cEl.className = "cmt-badge";
-          cEl.textContent = "💬";
-          tw.appendChild(cEl);
+        const badges = document.createElement("div");
+        badges.className = "ig-badge-corner";
+        if (isRawFilename(p.filename)) {
+          const rb = document.createElement("span");
+          rb.className = "ig-pill-mini raw";
+          rb.textContent = "RAW";
+          badges.appendChild(rb);
         }
+        if (rating > 0) {
+          const hb = document.createElement("span");
+          hb.className = "ig-pill-mini heart";
+          hb.textContent = rating > 1 ? `❤️ ${rating}` : "❤️";
+          badges.appendChild(hb);
+        }
+        if (comment) {
+          const cb = document.createElement("span");
+          cb.className = "ig-pill-mini";
+          cb.textContent = "💬";
+          badges.appendChild(cb);
+        }
+        tw.appendChild(badges);
       }
 
       attachThumbInteractive(
         tw,
         p.filename,
+        resolveQueuePhotoUrl(p) || thumbUrl,
         rating,
         comment,
         () => openLightbox("queue", visible, idx),
@@ -1896,34 +2077,8 @@
         cmtWrap.appendChild(cmtInp);
         cmtWrap.appendChild(cmtSend);
         card.appendChild(cmtWrap);
-      } else {
-        const meta = document.createElement("div");
-        meta.className = "card-meta";
-        const mRow = document.createElement("div");
-        mRow.className = "meta-row";
-
-        const fnEl = document.createElement("div");
-        fnEl.className = "fname";
-        fnEl.textContent = p.filename;
-
-        const hBtn = document.createElement("button");
-        hBtn.type = "button";
-        hBtn.className = "heart-trigger" + (rating > 0 ? " rated" : "");
-        hBtn.textContent = rating > 0 ? `${"❤️".repeat(rating)} ${rating}` : "🤍 0";
-        attachHeartSlideGesture(hBtn, () => p.filename);
-
-        mRow.appendChild(fnEl);
-        mRow.appendChild(hBtn);
-        meta.appendChild(mRow);
-
-        if (comment) {
-          const cTxt = document.createElement("div");
-          cTxt.className = "comment-snippet";
-          cTxt.textContent = `💬 ${comment}`;
-          meta.appendChild(cTxt);
-        }
-        card.appendChild(meta);
       }
+      // Trong chế độ Lưới ảnh (Grid) chuẩn Miro: KHÔNG hiện hộp footer đen phía dưới mỗi ô ảnh.
 
       grid.appendChild(card);
     });
@@ -2022,7 +2177,7 @@
     const visible = state.driveFiles.filter((f) => matchesFilter(f.name));
     updateDriveSelectionButtons();
 
-    const sig = state.filter + "::" + visible.map((f) => {
+    const sig = state.filter + "::" + state.scope + "::" + visible.map((f) => {
       const r = getHeartRating(f.name);
       const sel = state.driveSelected.has(f.id) ? 1 : 0;
       return `${f.id}|${f.name}|${r}|${sel}`;
@@ -2057,7 +2212,6 @@
       if (f.width > 0 && f.height > 0) {
         applyThumbWrapAspect(tw, f.width, f.height, false);
       }
-      tw.onclick = () => openLightbox("drive", visible, idx);
 
       const stage = document.createElement("div");
       stage.className = "thumb-stage";
@@ -2080,6 +2234,22 @@
       stage.appendChild(img);
       tw.appendChild(stage);
 
+      const badges = document.createElement("div");
+      badges.className = "ig-badge-corner";
+      if (f.is_raw || isRawFilename(f.name)) {
+        const rb = document.createElement("span");
+        rb.className = "ig-pill-mini raw";
+        rb.textContent = "RAW";
+        badges.appendChild(rb);
+      }
+      if (rating > 0) {
+        const hb = document.createElement("span");
+        hb.className = "ig-pill-mini heart";
+        hb.textContent = rating > 1 ? `❤️ ${rating}` : "❤️";
+        badges.appendChild(hb);
+      }
+      tw.appendChild(badges);
+
       const chk = document.createElement("button");
       chk.type = "button";
       chk.className = "dl-check";
@@ -2092,43 +2262,17 @@
       };
       tw.appendChild(chk);
 
-      const meta = document.createElement("div");
-      meta.className = "card-meta";
-
-      const mRow = document.createElement("div");
-      mRow.className = "meta-row";
-      const fnEl = document.createElement("div");
-      fnEl.className = "fname";
-      fnEl.textContent = f.name;
-
-      const dlOne = document.createElement("button");
-      dlOne.type = "button";
-      dlOne.className = "btn btn-teal btn-sm";
-      dlOne.style.padding = "4px 8px";
-      dlOne.textContent = "⬇";
-      dlOne.title = "Tải ảnh gốc về máy / Lưu về Ảnh iPhone";
-      dlOne.onclick = (e) => {
-        e.stopPropagation();
-        saveDriveFilesSmart([f]);
-      };
-
-      const hBtn = document.createElement("button");
-      hBtn.type = "button";
-      hBtn.className = "heart-trigger" + (rating > 0 ? " rated" : "");
-      hBtn.textContent = rating > 0 ? `${"❤️".repeat(rating)} ${rating}` : "🤍 0";
-      attachHeartSlideGesture(hBtn, () => f.name);
-
-      mRow.appendChild(fnEl);
-      meta.appendChild(mRow);
-
-      const actRow = document.createElement("div");
-      actRow.className = "meta-row";
-      actRow.appendChild(hBtn);
-      actRow.appendChild(dlOne);
-      meta.appendChild(actRow);
+      attachThumbInteractive(
+        tw,
+        f.name,
+        normalizeDriveImageUrl(f.preview_url || f.thumb_url, 1600),
+        rating,
+        getEditComment(f.name),
+        () => openLightbox("drive", visible, idx),
+        () => saveDriveFilesSmart([f])
+      );
 
       card.appendChild(tw);
-      card.appendChild(meta);
       grid.appendChild(card);
     });
   }
@@ -2256,27 +2400,27 @@
     }
   };
 
-  // === 8. FULLSCREEN LIGHTBOX (ZOOM MƯỢT + VUỐT TRÁI/PHẢI + VUỐT XUỐNG THOÁT + GIỮ KÉO 0..5 TIM) ===
-  let lbScale = 1, lbTx = 0, lbTy = 0, lbLoadSeq = 0;
+  // === 8. FULLSCREEN LIGHTBOX (ZOOM & XOAY 2 NGÓN TỰ DO + KHÔNG TỰ QUAY VỀ + DOUBLE-TAP ĐẶT LẠI) ===
+  let lbScale = 1, lbAngle = 0, lbTx = 0, lbTy = 0, lbLoadSeq = 0;
 
   function applyLbTransform(animate = false) {
     const img = document.getElementById("lbImg");
     const inner = document.getElementById("lbStageInner");
-    if (inner && lbScale > 1.01) {
+    if (inner && lbScale > 1.02 && Math.abs(lbAngle % 360) < 0.5) {
       const maxX = Math.max(0, (img.offsetWidth * lbScale - inner.clientWidth) / 2 + 24);
       const maxY = Math.max(0, (img.offsetHeight * lbScale - inner.clientHeight) / 2 + 24);
       lbTx = Math.max(-maxX, Math.min(maxX, lbTx));
       lbTy = Math.max(-maxY, Math.min(maxY, lbTy));
-    } else if (lbScale <= 1.01) {
+    } else if (lbScale <= 1.01 && Math.abs(lbAngle % 360) < 0.5) {
       lbTx = 0;
       lbTy = 0;
     }
     img.classList.toggle("lb-anim", Boolean(animate));
-    img.style.transform = `translate3d(${lbTx}px,${lbTy}px,0) scale(${lbScale})`;
+    img.style.transform = `translate3d(${lbTx}px,${lbTy}px,0) rotate(${lbAngle}deg) scale(${lbScale})`;
   }
 
   function resetLbTransform(animate = false) {
-    lbScale = 1; lbTx = 0; lbTy = 0;
+    lbScale = 1; lbAngle = 0; lbTx = 0; lbTy = 0;
     applyLbTransform(animate);
   }
 
@@ -2448,15 +2592,19 @@
   async function downloadSingleBlobSmart(url, filename) {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const safeName = filename && /\.(jpe?g|png|webp)$/i.test(filename) ? filename : ((filename || "photo") + ".jpg");
+    const hasKnownExt = /\.(jpe?g|png|webp|arw|cr2|cr3|nef|raf|dng|orf|rw2)$/i.test(filename || "");
+    const safeName = filename && hasKnownExt ? filename : ((filename || "photo") + ".jpg");
+    const isRawDl = isRawFilename(safeName);
     try {
-      showToast(`⏳ Đang tải chuẩn JPG: ${safeName}...`);
+      showToast(`⏳ Đang tải ${isRawDl ? "file RAW gốc" : "ảnh chuẩn JPG"}: ${safeName}...`);
       const res = await fetch(url);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const rawBlob = await res.blob();
-      const mime = (rawBlob.type && rawBlob.type.startsWith("image/")) ? rawBlob.type : "image/jpeg";
+      const mime = isRawDl
+        ? "application/octet-stream"
+        : ((rawBlob.type && rawBlob.type.startsWith("image/")) ? rawBlob.type : "image/jpeg");
       const file = new File([rawBlob], safeName, { type: mime });
-      if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (!isRawDl && isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
           title: (state.session && state.session.title) || "FTP Freelancer Photo",
@@ -2470,7 +2618,7 @@
       a.download = safeName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
-      showToast(`✅ Đã tải ảnh: ${safeName}`);
+      showToast(`✅ Đã tải: ${safeName}`);
     } catch (e) {
       if (e && e.name === "AbortError") return;
       const a = document.createElement("a");
@@ -2507,13 +2655,13 @@
     }
   );
 
-  // Vuốt 1 ngón chuyển ảnh / vuốt xuống đóng / double-tap zoom trong Lightbox
+  // Vuốt 1 ngón chuyển ảnh / vuốt xuống đóng / 2 ngón zoom & xoay tự do (không tự bật về) / double-tap đặt lại
   (function bindLightboxStageGestures() {
     const lb = document.getElementById("lightbox");
     const stage = document.getElementById("lbStage");
     let lastTap = 0;
     let sx = 0, sy = 0, tracking = false;
-    let pinchDist0 = 0, scale0 = 1;
+    let pinchDist0 = 0, scale0 = 1, angleTouch0 = 0, angleImg0 = 0;
 
     // Chặn Safari iOS native pinch-zoom làm biến dạng khung Lightbox
     ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
@@ -2524,16 +2672,17 @@
       if (e.target && e.target.closest && e.target.closest(".lb-nav")) return;
       if (e.touches.length === 2) {
         tracking = false;
-        pinchDist0 = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
+        const dx = e.touches[1].clientX - e.touches[0].clientX;
+        const dy = e.touches[1].clientY - e.touches[0].clientY;
+        pinchDist0 = Math.hypot(dx, dy);
+        angleTouch0 = Math.atan2(dy, dx) * 180 / Math.PI;
         scale0 = lbScale;
+        angleImg0 = lbAngle;
       } else if (e.touches.length === 1) {
         const now = Date.now();
         if (now - lastTap < 280) {
           e.preventDefault();
-          if (lbScale > 1.05) {
+          if (lbScale > 1.05 || Math.abs(lbAngle % 360) > 1.0) {
             resetLbTransform(true);
           } else {
             const rect = stage.getBoundingClientRect();
@@ -2557,14 +2706,17 @@
     stage.addEventListener("touchmove", (e) => {
       if (e.touches.length === 2 && pinchDist0 > 0) {
         e.preventDefault();
-        const d = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        lbScale = Math.max(1, Math.min(4.5, scale0 * (d / pinchDist0)));
-        if (lbScale <= 1.02) { lbTx = 0; lbTy = 0; }
+        const dx = e.touches[1].clientX - e.touches[0].clientX;
+        const dy = e.touches[1].clientY - e.touches[0].clientY;
+        const d = Math.hypot(dx, dy);
+        const curAng = Math.atan2(dy, dx) * 180 / Math.PI;
+        let deltaAng = curAng - angleTouch0;
+        if (deltaAng > 180) deltaAng -= 360;
+        if (deltaAng < -180) deltaAng += 360;
+        lbScale = Math.max(0.6, Math.min(5.0, scale0 * (d / pinchDist0)));
+        lbAngle = angleImg0 + deltaAng;
         applyLbTransform(false);
-      } else if (tracking && e.touches.length === 1 && lbScale > 1.05) {
+      } else if (tracking && e.touches.length === 1 && (lbScale > 1.05 || Math.abs(lbAngle % 360) > 1.0)) {
         e.preventDefault();
         const dx = e.touches[0].clientX - sx;
         const dy = e.touches[0].clientY - sy;
@@ -2577,7 +2729,8 @@
     }, { passive: false });
 
     stage.addEventListener("touchend", (e) => {
-      if (e.touches.length === 0 && tracking && lbScale <= 1.05 && e.changedTouches.length === 1) {
+      const isDefaultPose = Math.abs(lbScale - 1.0) <= 0.08 && Math.abs(lbAngle % 360) <= 2.0;
+      if (e.touches.length === 0 && tracking && isDefaultPose && e.changedTouches.length === 1) {
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -2592,7 +2745,7 @@
 
     stage.addEventListener("dblclick", (e) => {
       if (e.target && e.target.closest && e.target.closest(".lb-nav")) return;
-      if (lbScale > 1.05) {
+      if (lbScale > 1.05 || Math.abs(lbAngle % 360) > 1.0) {
         resetLbTransform(true);
       } else {
         const rect = stage.getBoundingClientRect();
